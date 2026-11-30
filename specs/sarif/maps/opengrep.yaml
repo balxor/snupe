@@ -1,0 +1,9 @@
+# Opengrep rule IDs are internal rule IDs (rules authored in this project).
+# Severity and CWE come from rule metadata; this map only covers fallbacks.
+analyzer: opengrep
+id_strategy: passthrough
+severity_fallback:
+  error: high
+  warning: medium
+  note: low
+  none: info

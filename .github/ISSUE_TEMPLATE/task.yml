@@ -1,0 +1,35 @@
+name: Task
+description: A task in the backlog (mirrors a file in tasks/)
+title: "T-x.y.zz <component>: <title>"
+labels: ["task"]
+body:
+  - type: input
+    id: task_id
+    attributes:
+      label: Task ID
+      placeholder: T-1.2.01
+    validations:
+      required: true
+  - type: input
+    id: task_file
+    attributes:
+      label: Task file
+      placeholder: tasks/phase-1/T-1.2.01-webhook-github.md
+    validations:
+      required: true
+  - type: input
+    id: depends_on
+    attributes:
+      label: Depends on
+      placeholder: T-1.1.03, T-1.1.08
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status
+      options: [refine, todo, in_progress, review, blocked, done]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
