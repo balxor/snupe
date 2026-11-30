@@ -14,7 +14,18 @@
 
 Migrations use `goose` (Go services) and run as a pre-upgrade Helm hook. Migrations must be backward compatible with the previous release (expand, migrate, contract).
 
-## Object storage
+## Blob storage modes
+
+Blob storage runs in one of two modes, set by `SNUPE_BLOBSTORE_MODE` ([ADR-0009](../../adr/0009-blob-storage-modes.md)):
+
+| Mode | Use | Backend |
+|------|-----|---------|
+| `ephemeral` | Current deployment | Pod `emptyDir` and API streaming; SBOM in PostgreSQL; artifacts in the OCI registry |
+| `dcloud` | Production with customer data | DCloud object storage (S3 API) with the prefixes below |
+
+All services use `pkg/blobstore`. The prefix table below applies to `dcloud` mode.
+
+## Object storage (`dcloud` mode)
 
 | Prefix | Content | Retention |
 |--------|---------|-----------|

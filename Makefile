@@ -53,7 +53,7 @@ contract-test: ## Validate specs and run contract tests
 integration-test: ## Integration tests against local stack
 	./scripts/integration-test.sh
 
-dev-up: ## Start local stack (PostgreSQL, NATS, MinIO, OpenBao dev)
+dev-up: ## Start local stack (PostgreSQL, NATS, OpenBao dev; MinIO with --profile s3)
 	docker compose -f deploy/local/compose.yaml up -d --wait
 
 dev-down: ## Stop local stack

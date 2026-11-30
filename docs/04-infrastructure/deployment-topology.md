@@ -10,7 +10,7 @@ flowchart TB
         subgraph ns-data["ns: sast-data"]
             PG[(CloudNativePG<br/>3 instances)]
             NATS[[NATS JetStream<br/>3 nodes]]
-            MINIO[(MinIO / Ceph RGW)]
+            MINIO[(Blob store: ephemeral or DCloud S3)]
             BAO[OpenBao HA]
         end
         subgraph ns-runners["ns: sast-run-<tenant> (one per tenant)"]

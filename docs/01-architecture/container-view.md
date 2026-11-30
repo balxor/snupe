@@ -76,7 +76,7 @@ flowchart LR
 |-------|-------|
 | PostgreSQL 16 | Tenants, projects, scans, findings, audit log, policies. Row-level security per tenant. |
 | pgvector extension | Code embeddings (Phase 2). Separate schema per tenant. |
-| Object storage (S3 API: MinIO or Ceph RGW) | Raw SARIF, logs, SBOM, reports, rule bundles. Bucket prefix per tenant. |
+| Blob storage (`ephemeral` mode or DCloud S3, ADR-0009) | Raw SARIF, logs, SBOM, reports, rule bundles. Bucket prefix per tenant. |
 | NATS JetStream | Work queues and events. Subject prefix per tenant for quota and isolation. |
 | Valkey | Rate limit counters, session cache. No source code. |
 

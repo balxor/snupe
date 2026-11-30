@@ -37,7 +37,8 @@ Adding a component to a shipped image or service requires a row below in the sam
 | pgvector | PostgreSQL Licence `[VERIFY]` | Vector extension (Phase 2) |
 | NATS Server | Apache-2.0 | Message broker |
 | Valkey | BSD-3-Clause | Cache |
-| MinIO | AGPL-3.0 | **Not allowed as shipped component under this policy.** Use Ceph RGW (LGPL-2.1, separate service) or a customer-provided S3 endpoint; MinIO only in local development `[VERIFY: decision]` |
+| MinIO | AGPL-3.0 | **Not shipped.** Local development only, to test the `dcloud` blob driver against an S3 API (ADR-0009). |
+| DCloud object storage | Service (not distributed) | Blob storage in `dcloud` mode (ADR-0009) |
 | HashiCorp Vault | BSL 1.1 | **Not allowed** (ADR-0008). OpenBao is used instead. |
 | OpenBao | MPL-2.0 | Secrets, PKI, Transit encryption (ADR-0008) |
 | External Secrets Operator | Apache-2.0 | Sync secrets from OpenBao to Kubernetes |

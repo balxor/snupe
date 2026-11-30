@@ -12,3 +12,4 @@ All notable changes to Snupe are documented here. Format: [Keep a Changelog](htt
 
 ### Changed
 - Secrets, PKI and Transit encryption use OpenBao instead of HashiCorp Vault (ADR-0008).
+- Blob storage has two modes: `ephemeral` now, DCloud object storage for production; MinIO is development only (ADR-0009).
