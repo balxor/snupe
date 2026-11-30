@@ -34,9 +34,28 @@ Alerts use multi-window burn rate (1 h and 6 h windows).
 | `sast_queue_pending` | gauge | stream, consumer |
 | `sast_scm_api_errors_total` | counter | scm, status_code |
 | `sast_llm_request_seconds` | histogram | model, function |
-| `sast_llm_tokens_total` | counter | model, direction |
+| `sast_llm_tokens_total` | counter | tenant, function, model, direction |
 | `sast_llm_verdict_total` | counter | model, verdict |
 | `sast_llm_verdict_rejected_total` | counter | model, verdict |
+| `sast_llm_gpu_seconds_total` | counter | tenant, function, model |
+| `sast_llm_cache_requests_total` | counter | tenant, function, result |
+| `sast_llm_retrieval_chunks` | histogram | function, retrieval_version |
+
+## LLM request tracing (Phase 2)
+
+Each LLM call is one OpenTelemetry span `llm.call` under the finding's trace, with child spans `rag.retrieve` and `llm.generate`. Span attributes carry IDs and versions only, never code or prompt text:
+
+| Attribute | Example |
+|-----------|---------|
+| `snupe.function` | `triage` |
+| `snupe.prompt_version` | `triage/v3` |
+| `snupe.retrieval_version` | `retrieval/v3` |
+| `snupe.model` | `coder-medium@sha256:...` |
+| `snupe.chunk_ids` | list of chunk IDs |
+| `snupe.cache_hit` | `false` |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | `6120`, `410` |
+
+The full record (including output) is the `llm_call` row in PostgreSQL ([data-model.md](../01-architecture/data-model.md)); the span links to it by `llm_call.id`.
 
 ## LLM evaluation harness (Phase 2)
 

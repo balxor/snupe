@@ -55,6 +55,33 @@ All workers call the gateway with:
 
 Temperature 0 for triage. Autofix uses temperature 0.2 with `n=3` candidates and picks the first candidate that passes validation.
 
+## Result cache (FR-109)
+
+The gateway keeps an exact-match result cache. It saves GPU time when the same finding is analysed again with unchanged code, for example on rescans of the default branch.
+
+| Item | Rule |
+|------|------|
+| Key | SHA-256 of `tenant_id`, function, finding fingerprint, context hash (hash of all context chunks in order), model version, prompt version, retrieval config version |
+| Store | Valkey, key prefix `llmcache:<tenant_id>:`, value encrypted with the tenant data key |
+| TTL | 30 days |
+| Scope | Triage and spec inference. Autofix is not cached, because candidates are validated against the current build. |
+| Invalidation | Automatic when any key part changes; manual flush per tenant through `sast-admin llm-cache flush --tenant <id>` |
+| Not allowed | Similarity or embedding-based reuse of results; cross-tenant keys; vLLM prefix caching in pooled mode (L-04) |
+
+A cache hit still writes an `llm_call` row with `cache_hit = true` and zero tokens, so audit and metrics stay complete.
+
+## Usage accounting (FR-110)
+
+The gateway counts usage per request and attributes it to the tenant and function in the request metadata.
+
+| Metric | Type | Labels |
+|--------|------|--------|
+| `sast_llm_tokens_total` | counter | tenant, function, model, direction (prompt, completion) |
+| `sast_llm_gpu_seconds_total` | counter | tenant, function, model |
+| `sast_llm_cache_requests_total` | counter | tenant, function, result (hit, miss) |
+
+GPU seconds are apportioned from vLLM per-request timing (time in queue excluded). Tenant quotas from [multi-tenancy.md](../01-architecture/multi-tenancy.md) are enforced on tokens per hour; requests over quota are queued, not dropped. These metrics are for capacity planning and quota enforcement.
+
 ## Capacity planning inputs
 
 | Parameter | Value to measure in load test |

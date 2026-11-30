@@ -53,6 +53,25 @@ erDiagram
 
 UPDATE and DELETE on `finding_event` are revoked from the application role.
 
+### `llm_call` (Phase 2, append-only)
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | `uuid` | |
+| `tenant_id` | `uuid` | RLS key |
+| `function` | `text` | `triage`, `autofix`, `spec_inference` |
+| `finding_id` | `uuid` | Null for spec inference |
+| `model_id` | `text` | Model name and digest |
+| `prompt_version` | `text` | e.g. `triage/v3` |
+| `retrieval_version` | `text` | e.g. `retrieval/v3` |
+| `chunk_ids` | `uuid[]` | Retrieved chunks in prompt order |
+| `input_hash` | `char(64)` | SHA-256 of the rendered prompt |
+| `output_enc` | `bytea` | Model output, encrypted with tenant data key |
+| `prompt_tokens`, `completion_tokens` | `int` | Zero on cache hit |
+| `latency_ms` | `int` | |
+| `cache_hit` | `boolean` | |
+| `created_at` | `timestamptz` | Partitioned monthly |
+
 ### `llm_verdict` (Phase 2)
 
 | Column | Type | Notes |

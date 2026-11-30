@@ -31,8 +31,11 @@
 | FR-103 | Autofix MUST validate a patch by applying it, building the project, running tests if defined, and rescanning the changed files. | MUST |
 | FR-104 | Autofix MUST deliver patches as merge request suggestions or a separate branch. It MUST NOT push to protected branches. | MUST |
 | FR-105 | Taint spec inference MUST output candidate rules in Opengrep YAML for human review. | MUST |
-| FR-106 | Every LLM call MUST be logged with prompt template version, model version, input hash, output and latency. | MUST |
+| FR-106 | Every LLM call MUST be recorded in `llm_call` with: prompt template version, model version, retrieval config version, IDs of the retrieved chunks, input hash, output, prompt and completion tokens, latency, cache hit flag. | MUST |
 | FR-107 | Tenants MUST be able to disable all LLM functions. | MUST |
+| FR-108 | Retrieval configuration (chunking rules, embedding model, retrieval order, top-k, context cap) MUST be a versioned artifact. A change MUST pass the evaluation harness and MUST be reversible by switching the active version. | MUST |
+| FR-109 | LLM results MUST be cached by exact key `(tenant_id, function, finding fingerprint, context hash, model version, prompt version, retrieval config version)`. Similarity-based reuse of results is not allowed. | MUST |
+| FR-110 | Token and GPU usage MUST be measured per tenant and per LLM function, and enforced against tenant quotas. | MUST |
 
 ## Non-functional requirements
 
