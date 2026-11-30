@@ -1,0 +1,16 @@
+{
+  "$comment": "DeepSeek Harness plugins for developing snupe. Installed into profile 'snupe' by `make agent-setup`. Change only through .agents/skills/add-dsh-plugin/SKILL.md.",
+  "profile": "snupe",
+  "dsh_cli": "@deepseek-ai/dsh",
+  "dsh_cli_version": "[VERIFY: pin the version used by the team]",
+  "plugins": [
+    {
+      "package": "dsh-workspace-mcp",
+      "version": "0.2.1",
+      "purpose": "Mount MCP servers declared in .dsh/mcp.json for sessions opened in this repository",
+      "source": "https://dshpluginhub.ai/en/plugins/dsh-workspace-mcp",
+      "licence": "[VERIFY]",
+      "permissions": "Starts the commands listed in .dsh/mcp.json"
+    }
+  ]
+}

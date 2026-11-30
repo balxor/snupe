@@ -39,7 +39,11 @@ DeepSeek Harness (DSH) is the primary harness for this project. The desktop app 
 ### One-time setup per machine
 
 1. Install DeepSeek Harness Desktop and sign in or set the DeepSeek API key in the app settings.
-2. Install one project-MCP plugin so `.dsh/mcp.json` is mounted for sessions opened in this repository. Options found on the DSH plugin hubs `[VERIFY: pick one, check version and licence]`:
+2. From the repository root run `make agent-setup`. It installs the plugins pinned in `.dsh/profile/plugins.lock.json` into the DSH profile `snupe`, copies `.dsh/profile/cordis.patch.yml` into that profile, and creates `.dsh/.env` from `.dsh/.env.example`. Details: [dsh-plugins.md](dsh-plugins.md).
+3. In DSH Desktop, switch the work profile to `snupe`.
+4. Run `make agent-check` after pulling changes; it reports when the lock file changed and the profile needs `make agent-setup` again.
+
+The project-MCP plugin is required because the DSH core MCP client reads no config files. Candidates reviewed (the pinned choice is in the lock file):
 
    | Plugin | Reads | Notes |
    |--------|-------|-------|
@@ -47,9 +51,9 @@ DeepSeek Harness (DSH) is the primary harness for this project. The desktop app 
    | `dsh-project-mcp` | `.dsh/mcp.json` only by default | Reads `${...}` values from `.env` and `.dsh/.env` |
    | `dsh-mcp-master` | `.mcp.json`, `.dsh/mcp.json` and other tools' files | Requires trusting project servers before they run |
 
-   Choose a plugin that asks for trust before starting project servers. A `.dsh/mcp.json` in a cloned repository can start any command.
-3. Create `.dsh/.env` (git-ignored) with `GITHUB_TOKEN=<fine-grained token>` scoped to `balxor/snupe` only.
-4. Prepare the read-only kubeconfig `~/.kube/snupe-dev-view.yaml` if you use the `kubernetes` server.
+   A `.dsh/mcp.json` in a cloned repository can start any command; review it before running `make agent-setup` on a fork or a new clone.
+5. Fill `GITHUB_TOKEN` in `.dsh/.env` (git-ignored) with a fine-grained token scoped to `balxor/snupe` only.
+6. Prepare the read-only kubeconfig `~/.kube/snupe-dev-view.yaml` if you use the `kubernetes` server.
 
 ### Per session
 

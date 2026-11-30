@@ -10,6 +10,7 @@ Snupe is a self-hosted, multi-tenant SAST platform. Phase 1: rule-based detectio
 
 Read these files in this order. Do not start coding before step 4.
 
+0. Run `make agent-check`. If it fails, stop and ask the developer to run `make agent-setup` (installs pinned DeepSeek Harness plugins). Do not install plugins yourself.
 1. `AGENTS.md` (this file)
 2. `docs/09-agents/guardrails.md`
 3. `docs/08-engineering/conventions.md` and `docs/08-engineering/definition-of-done.md`
@@ -97,6 +98,7 @@ Procedures for recurring work live in `.agents/skills/<name>/SKILL.md`. If your 
 | Changing OpenAPI, AsyncAPI or JSON schema | `.agents/skills/contract-change/SKILL.md` |
 | Database migration | `.agents/skills/db-migration/SKILL.md` |
 | Changing an LLM prompt or model (Phase 2) | `.agents/skills/llm-prompt-change/SKILL.md` |
+| Adding or upgrading a DeepSeek Harness plugin | `.agents/skills/add-dsh-plugin/SKILL.md` |
 
 ## 8. Tools
 

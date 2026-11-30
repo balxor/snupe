@@ -25,6 +25,14 @@ Every tool or MCP server an agent may use. Licences and maintenance status must 
 
 Dev-only tools under copyleft licences (GPL, AGPL) are allowed because they are not distributed with the platform. They must not be added to runner or service images.
 
+## DeepSeek Harness plugins
+
+Pinned in `.dsh/profile/plugins.lock.json`, installed by `make agent-setup` into profile `snupe`. Details and selection rules: [dsh-plugins.md](dsh-plugins.md).
+
+| Plugin | Version | Purpose |
+|--------|---------|---------|
+| `dsh-workspace-mcp` | 0.2.1 | Mount `.dsh/mcp.json` MCP servers |
+
 ## MCP servers
 
 Configuration: `.dsh/mcp.json` (source, read by DeepSeek Harness through a project-MCP plugin) and `.mcp.json` (identical copy for Claude Code and other harnesses). Secrets come from environment variables or the git-ignored `.dsh/.env`.

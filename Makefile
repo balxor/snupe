@@ -14,11 +14,17 @@ TRIVY_VERSION     ?= 0.58.1
 SERVICES := $(notdir $(wildcard services/*))
 WORKERS  := $(notdir $(wildcard workers/*))
 
-.PHONY: help bootstrap lint test contract-test integration-test dev-up dev-down \
+.PHONY: help agent-setup agent-check bootstrap lint test contract-test integration-test dev-up dev-down \
         scan-self rules-test task-verify migrate generate
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "%-20s %s\n", $$1, $$2}'
+
+agent-setup: ## Install pinned DeepSeek Harness plugins into profile 'snupe'
+	./scripts/agent-setup.sh
+
+agent-check: ## Check the DeepSeek Harness profile matches the lock file
+	./scripts/agent-check.sh
 
 bootstrap: ## Install pinned toolchain into ./bin
 	./scripts/bootstrap.sh
