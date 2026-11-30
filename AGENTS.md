@@ -68,7 +68,8 @@ runners/<analyzer>/     Runner Dockerfiles and entrypoint
 rules/                  Opengrep rules and tests (moves to sast-rules repo later)
 specs/                  Contracts: OpenAPI, AsyncAPI, SQL, JSON schema
 deploy/                 Helm charts, local compose
-docs/                   Architecture and engineering docs
+docs/                   Architecture, engineering, agent and UI docs (docs/10-ui)
+web/                    Web UI (React, Carbon)
 tasks/                  Task backlog and task files
 .agents/skills/                 Agent skills (procedures)
 progress/               Progress log
@@ -84,6 +85,7 @@ These come from `docs/09-agents/guardrails.md`. Breaking any of them fails revie
 - Every new table carries `tenant_id` and an RLS policy.
 - Do not commit secrets, tokens, `.env` files or customer data.
 - Do not change files outside the task's `Allowed paths`.
+- UI work follows `docs/10-ui/standard.md`; every UI PR includes `docs/10-ui/checklist.md` filled in. Deviations from Carbon need an ADR (ADR-0007).
 - Do not change `specs/` without following `.agents/skills/contract-change/SKILL.md`.
 
 ## 7. Skills

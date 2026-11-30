@@ -29,4 +29,5 @@ paste the last lines of: make task-verify ID=T-...
 - [ ] New tables have `tenant_id` and RLS (or n/a)
 - [ ] No secrets, customer data or external LLM endpoints added
 - [ ] Docs updated if behaviour changed (or n/a)
+- [ ] UI change: `docs/10-ui/checklist.md` completed below (or n/a)
 - [ ] `progress/log.md` entry added

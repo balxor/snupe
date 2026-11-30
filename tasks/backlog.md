@@ -65,7 +65,8 @@ Phase 1 tasks. Phase 2 tasks are added when Phase 1 reaches M1.7 (see `docs/07-r
 
 | ID | Title | Requirements | Depends on | Status |
 |----|-------|--------------|------------|--------|
-| T-1.5.01 | Web UI scaffold and OIDC login | FR-014 | T-1.2.11 | refine |
+| T-1.5.00 | Carbon theme, tokens, UI shell and UI checks | ADR-0007 | T-1.1.01 | todo |
+| T-1.5.01 | Web UI OIDC login | FR-014 | T-1.2.11, T-1.5.00 | refine |
 | T-1.5.02 | Findings list with filters | FR-009 | T-1.5.01, T-1.2.13 | refine |
 | T-1.5.03 | Finding detail with code flow view | FR-009 | T-1.5.02 | refine |
 | T-1.5.04 | Triage actions and history | FR-009 | T-1.5.03 | refine |
