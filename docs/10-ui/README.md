@@ -7,7 +7,7 @@
 | [screen-spec-template.md](screen-spec-template.md) | Template for one screen spec (`docs/10-ui/screens/<id>.md`) |
 | [component-doc-template.md](component-doc-template.md) | Template for a custom component doc (Usage, Style, Code, Accessibility) |
 | [checklist.md](checklist.md) | Yes/no compliance checklist used in UI pull requests |
-| [research/carbon-research-2026-11.md](research/carbon-research-2026-11.md) | Background research on Carbon (Indonesian, informative, not normative) |
+| [research/carbon-research-2026-11.md](research/carbon-research-2026-11.md) | Background research on Carbon (informative, not normative) |
 
 Decision record: [ADR-0007](../../adr/0007-adopt-carbon-with-deviations.md).
 
