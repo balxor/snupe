@@ -1,0 +1,467 @@
+openapi: 3.1.0
+info:
+  title: Snupe platform-api
+  version: 0.1.0
+  description: |
+    REST API of the SAST platform. Tenant is taken from the bearer token, never from parameters.
+    Errors use RFC 9457 problem details.
+servers:
+  - url: https://sast.example.internal/api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: projects
+  - name: scans
+  - name: findings
+  - name: rule-packs
+  - name: policies
+paths:
+  /projects:
+    get:
+      tags: [projects]
+      operationId: listProjects
+      summary: List projects
+      parameters:
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/PageToken'
+      responses:
+        '200':
+          description: Projects
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Project'}}
+                  next_page_token: {type: string}
+        default: {$ref: '#/components/responses/Problem'}
+    post:
+      tags: [projects]
+      operationId: createProject
+      summary: Create project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProjectCreate'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Project'}
+        default: {$ref: '#/components/responses/Problem'}
+  /projects/{projectId}:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      tags: [projects]
+      operationId: getProject
+      summary: Get project
+      responses:
+        '200':
+          description: Project
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Project'}
+        default: {$ref: '#/components/responses/Problem'}
+  /projects/{projectId}/scans:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    post:
+      tags: [scans]
+      operationId: createScan
+      summary: Create scan
+      description: Trigger a scan. Used by the CI CLI and the UI.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ScanCreate'}
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Scan'}
+        default: {$ref: '#/components/responses/Problem'}
+    get:
+      tags: [scans]
+      operationId: listScans
+      summary: List scans
+      parameters:
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/PageToken'
+      responses:
+        '200':
+          description: Scans
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Scan'}}
+                  next_page_token: {type: string}
+        default: {$ref: '#/components/responses/Problem'}
+  /scans/{scanId}:
+    parameters:
+      - $ref: '#/components/parameters/ScanId'
+    get:
+      tags: [scans]
+      operationId: getScan
+      summary: Get scan
+      responses:
+        '200':
+          description: Scan
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Scan'}
+        default: {$ref: '#/components/responses/Problem'}
+  /scans/{scanId}/sarif:
+    parameters:
+      - $ref: '#/components/parameters/ScanId'
+    post:
+      tags: [scans]
+      operationId: uploadSarif
+      summary: Upload sarif
+      description: CI CLI and agent upload. Returns a pre-signed URL; the client PUTs the file there.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [analyzer, sha256, size_bytes]
+              properties:
+                analyzer: {$ref: '#/components/schemas/Analyzer'}
+                sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+                size_bytes: {type: integer, maximum: 209715200}
+      responses:
+        '201':
+          description: Upload URL
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [upload_url, expires_at]
+                properties:
+                  upload_url: {type: string, format: uri}
+                  expires_at: {type: string, format: date-time}
+        default: {$ref: '#/components/responses/Problem'}
+  /scans/{scanId}/gate:
+    parameters:
+      - $ref: '#/components/parameters/ScanId'
+    get:
+      tags: [scans]
+      operationId: getGateDecision
+      summary: Get gate decision
+      responses:
+        '200':
+          description: Gate decision
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GateDecision'}
+        '409':
+          description: Scan not finished
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default: {$ref: '#/components/responses/Problem'}
+  /projects/{projectId}/findings:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      tags: [findings]
+      operationId: listFindings
+      summary: List findings
+      parameters:
+        - {name: state, in: query, schema: {$ref: '#/components/schemas/FindingState'}}
+        - {name: severity, in: query, schema: {$ref: '#/components/schemas/Severity'}}
+        - {name: branch, in: query, schema: {type: string}}
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/PageToken'
+      responses:
+        '200':
+          description: Findings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Finding'}}
+                  next_page_token: {type: string}
+        default: {$ref: '#/components/responses/Problem'}
+  /findings/{findingId}:
+    parameters:
+      - $ref: '#/components/parameters/FindingId'
+    get:
+      tags: [findings]
+      operationId: getFinding
+      summary: Get finding
+      responses:
+        '200':
+          description: Finding
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Finding'}
+        default: {$ref: '#/components/responses/Problem'}
+  /findings/{findingId}/state:
+    parameters:
+      - $ref: '#/components/parameters/FindingId'
+    put:
+      tags: [findings]
+      operationId: setFindingState
+      summary: Set finding state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state, reason]
+              properties:
+                state: {$ref: '#/components/schemas/FindingState'}
+                reason: {type: string, minLength: 5, maxLength: 2000}
+                expires_at:
+                  type: string
+                  format: date-time
+                  description: Required when state is accepted_risk
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Finding'}
+        default: {$ref: '#/components/responses/Problem'}
+  /findings/{findingId}/events:
+    parameters:
+      - $ref: '#/components/parameters/FindingId'
+    get:
+      tags: [findings]
+      operationId: listFindingEvents
+      summary: List finding events
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/FindingEvent'}
+        default: {$ref: '#/components/responses/Problem'}
+  /rule-packs:
+    get:
+      tags: [rule-packs]
+      operationId: listRulePacks
+      summary: List rule packs
+      responses:
+        '200':
+          description: Rule packs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/RulePack'}
+        default: {$ref: '#/components/responses/Problem'}
+  /projects/{projectId}/policy:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      tags: [policies]
+      operationId: getPolicy
+      summary: Get policy
+      responses:
+        '200':
+          description: Policy
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Policy'}
+        default: {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [policies]
+      operationId: setPolicy
+      summary: Set policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Policy'}
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Policy'}
+        default: {$ref: '#/components/responses/Problem'}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  parameters:
+    ProjectId: {name: projectId, in: path, required: true, schema: {type: string, format: uuid}}
+    ScanId: {name: scanId, in: path, required: true, schema: {type: string, format: uuid}}
+    FindingId: {name: findingId, in: path, required: true, schema: {type: string, format: uuid}}
+    PageSize: {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+    PageToken: {name: page_token, in: query, schema: {type: string}}
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        instance: {type: string}
+        trace_id: {type: string}
+    Analyzer:
+      type: string
+      enum: [opengrep, joern, gitleaks, trivy, gosec, bandit, spotbugs]
+    Severity:
+      type: string
+      enum: [critical, high, medium, low, info]
+    FindingState:
+      type: string
+      enum: [open, confirmed, false_positive, accepted_risk, fixed]
+    ScmProvider:
+      type: string
+      enum: [github, gitlab, bitbucket, generic_git]
+    ProjectCreate:
+      type: object
+      required: [name, scm_provider, repo_url]
+      properties:
+        name: {type: string, maxLength: 200}
+        scm_provider: {$ref: '#/components/schemas/ScmProvider'}
+        repo_url: {type: string, format: uri}
+        default_branch: {type: string, default: main}
+        tags:
+          type: array
+          items: {type: string, enum: [critical, pii, internet_facing]}
+        scan_mode: {type: string, enum: [central, agent, ci], default: central}
+    Project:
+      allOf:
+        - $ref: '#/components/schemas/ProjectCreate'
+        - type: object
+          required: [id, created_at]
+          properties:
+            id: {type: string, format: uuid}
+            rule_pack_channel: {type: string, enum: [stable, canary], default: stable}
+            created_at: {type: string, format: date-time}
+    ScanCreate:
+      type: object
+      required: [type, head_sha]
+      properties:
+        type: {type: string, enum: [diff, full]}
+        head_sha: {type: string, pattern: '^[a-f0-9]{40}$'}
+        base_sha: {type: string, pattern: '^[a-f0-9]{40}$', description: Required for diff scans}
+        ref: {type: string}
+        mr_iid: {type: integer, description: MR/PR number on the SCM}
+    Scan:
+      type: object
+      required: [id, project_id, type, status, head_sha, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        project_id: {type: string, format: uuid}
+        type: {type: string, enum: [diff, full]}
+        status: {type: string, enum: [queued, running, completed, partial, failed]}
+        head_sha: {type: string}
+        base_sha: {type: string}
+        rule_pack_version: {type: string}
+        analyzers:
+          type: array
+          items:
+            type: object
+            required: [analyzer, status]
+            properties:
+              analyzer: {$ref: '#/components/schemas/Analyzer'}
+              status: {type: string, enum: [queued, running, succeeded, failed, timeout]}
+              exit_code: {type: integer}
+        summary:
+          type: object
+          properties:
+            new: {type: integer}
+            existing: {type: integer}
+            fixed: {type: integer}
+        created_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time}
+    GateDecision:
+      type: object
+      required: [scan_id, decision, reasons]
+      properties:
+        scan_id: {type: string, format: uuid}
+        decision: {type: string, enum: [pass, warn, fail]}
+        reasons: {type: array, items: {type: string}}
+        policy_version: {type: string}
+    Location:
+      type: object
+      required: [file_path, start_line, end_line]
+      properties:
+        file_path: {type: string}
+        start_line: {type: integer, minimum: 1}
+        end_line: {type: integer, minimum: 1}
+        snippet: {type: string}
+        enclosing_symbol: {type: string}
+    Finding:
+      type: object
+      required: [id, project_id, fingerprint, rule_id, severity, state, location, sources]
+      properties:
+        id: {type: string, format: uuid}
+        project_id: {type: string, format: uuid}
+        fingerprint: {type: string, pattern: '^[a-f0-9]{64}$'}
+        rule_id: {type: string}
+        cwe: {type: array, items: {type: integer}}
+        owasp: {type: array, items: {type: string}}
+        severity: {$ref: '#/components/schemas/Severity'}
+        state: {$ref: '#/components/schemas/FindingState'}
+        message: {type: string}
+        location: {$ref: '#/components/schemas/Location'}
+        code_flow:
+          type: array
+          items: {$ref: '#/components/schemas/Location'}
+        sources: {type: array, items: {$ref: '#/components/schemas/Analyzer'}}
+        branch: {type: string}
+        first_seen_scan_id: {type: string, format: uuid}
+        last_seen_scan_id: {type: string, format: uuid}
+        llm_verdict: {$ref: '#/components/schemas/LlmVerdictSummary'}
+    LlmVerdictSummary:
+      description: Phase 2. Absent in Phase 1.
+      type: object
+      properties:
+        verdict: {type: string, enum: [true_positive, false_positive, uncertain]}
+        confidence: {type: number, minimum: 0, maximum: 1}
+        rationale: {type: string}
+    FindingEvent:
+      type: object
+      required: [id, actor_type, to_state, created_at]
+      properties:
+        id: {type: integer}
+        actor_type: {type: string, enum: [user, system, llm]}
+        actor_id: {type: string}
+        from_state: {$ref: '#/components/schemas/FindingState'}
+        to_state: {$ref: '#/components/schemas/FindingState'}
+        reason: {type: string}
+        created_at: {type: string, format: date-time}
+    RulePack:
+      type: object
+      required: [version, channel, digest, published_at]
+      properties:
+        version: {type: string}
+        channel: {type: string, enum: [stable, canary]}
+        digest: {type: string}
+        rule_count: {type: integer}
+        published_at: {type: string, format: date-time}
+    Policy:
+      type: object
+      required: [rego]
+      properties:
+        version: {type: string}
+        rego: {type: string, description: 'Rego module, package sast.gate'}
+        partial_scan_passes: {type: boolean, default: false}

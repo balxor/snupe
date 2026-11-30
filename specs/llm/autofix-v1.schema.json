@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://snupe.internal/specs/llm/autofix-v1.schema.json",
+  "title": "Autofix proposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["diff", "explanation", "files"],
+  "properties": {
+    "diff": {"type": "string", "description": "Unified diff, paths relative to repo root", "maxLength": 20000},
+    "explanation": {"type": "string", "maxLength": 1500},
+    "files": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+    "new_imports": {"type": "array", "items": {"type": "string"}, "maxItems": 10}
+  }
+}

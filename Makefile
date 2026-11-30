@@ -1,0 +1,71 @@
+# Snupe developer and agent interface.
+# Agents MUST use these targets instead of calling tools directly.
+
+SHELL := /usr/bin/env bash
+.SHELLFLAGS := -euo pipefail -c
+
+GO_VERSION        ?= 1.23
+GOLANGCI_VERSION  ?= v1.62.2
+OPENGREP_VERSION  ?= 1.30.0
+GITLEAKS_VERSION  ?= 8.21.2
+TRIVY_VERSION     ?= 0.58.1
+# [VERIFY] pin to latest stable versions at bootstrap time
+
+SERVICES := $(notdir $(wildcard services/*))
+WORKERS  := $(notdir $(wildcard workers/*))
+
+.PHONY: help bootstrap lint test contract-test integration-test dev-up dev-down \
+        scan-self rules-test task-verify migrate generate
+
+help: ## List targets
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "%-20s %s\n", $$1, $$2}'
+
+bootstrap: ## Install pinned toolchain into ./bin
+	./scripts/bootstrap.sh
+
+lint: ## Lint Go, Python, TypeScript, YAML, specs
+	./bin/golangci-lint run ./services/...
+	ruff check workers/
+	npx --yes @redocly/cli lint specs/api/openapi.yaml
+	npx --yes @asyncapi/cli validate specs/events/asyncapi.yaml
+	yamllint -s .
+
+test: ## Unit tests. SERVICE=<name> for one service
+ifdef SERVICE
+	@if [ -d services/$(SERVICE) ]; then cd services/$(SERVICE) && go test -race -count=1 ./...; \
+	elif [ -d workers/$(SERVICE) ]; then cd workers/$(SERVICE) && pytest -q; \
+	else echo "unknown SERVICE $(SERVICE)"; exit 2; fi
+else
+	@for s in $(SERVICES); do (cd services/$$s && go test -race -count=1 ./...); done
+	@for w in $(WORKERS); do (cd workers/$$w && pytest -q); done
+endif
+
+contract-test: ## Validate specs and run contract tests
+	./scripts/contract-test.sh
+
+integration-test: ## Integration tests against local stack
+	./scripts/integration-test.sh
+
+dev-up: ## Start local stack (PostgreSQL, NATS, MinIO, Vault dev)
+	docker compose -f deploy/local/compose.yaml up -d --wait
+
+dev-down: ## Stop local stack
+	docker compose -f deploy/local/compose.yaml down -v
+
+migrate: ## Apply DB migrations to local stack
+	./bin/goose -dir specs/db/migrations postgres "$${DATABASE_URL}" up
+
+scan-self: ## Scan this repo with Opengrep, Gitleaks, Trivy
+	./bin/opengrep scan --config rules/ --error --sarif -o .out/opengrep.sarif .
+	./bin/gitleaks detect --no-banner --redact -r .out/gitleaks.sarif -f sarif
+	./bin/trivy fs --scanners vuln,secret,misconfig,license --exit-code 1 .
+
+generate: ## Generate code from specs (oapi-codegen, sqlc)
+	./scripts/generate.sh
+
+rules-test: ## Run Opengrep rule tests
+	./bin/opengrep test rules/
+
+task-verify: ## Verify a task: ID=T-x.y.zz
+	@test -n "$(ID)" || (echo "ID required"; exit 2)
+	./scripts/task-verify.sh "$(ID)"
