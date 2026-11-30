@@ -32,6 +32,7 @@ All components run inside the operator's infrastructure. Source code, findings a
 | [docs/07-roadmap](docs/07-roadmap) | Phase plan, exit criteria, technical risks |
 | [docs/08-engineering](docs/08-engineering) | Conventions, definition of done, testing strategy, glossary |
 | [docs/09-agents](docs/09-agents) | Coding agent harness setup, tool catalog, guardrails |
+| [docs/10-ui](docs/10-ui) | UI standard (Carbon v11 based), templates, checklist |
 | [AGENTS.md](AGENTS.md) | Entry point for coding agents (any harness, any model) |
 | [specs](specs) | Contracts: OpenAPI, AsyncAPI, DB schema, SARIF profile, LLM output schemas |
 | [tasks](tasks) | Backlog and task files |
