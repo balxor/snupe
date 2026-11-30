@@ -29,5 +29,7 @@ A task is `done` only when every item applies or is marked not applicable with a
 ## Docs and tracking
 
 - [ ] Architecture docs updated if behaviour differs from them.
+- [ ] `CHANGELOG.md` line added under `Unreleased` if behaviour changed.
+- [ ] New shipped dependency listed in `THIRD_PARTY_NOTICES.md` with an allowed licence.
 - [ ] `progress/log.md` entry added.
 - [ ] `tasks/backlog.md` status set to `review`; a human reviewer sets `done` after merge.

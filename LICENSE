@@ -1,0 +1,27 @@
+Copyright (c) 2026 PT Datacomm Diangraha (DTrust). All rights reserved.
+
+Snupe is proprietary software for internal use by PT Datacomm Diangraha and its
+DTrust business unit.
+
+1. Use. This software, its source code, documentation and related materials
+   (the "Software") may be used, copied and modified only by employees and
+   authorised contractors of PT Datacomm Diangraha, for the business purposes
+   of PT Datacomm Diangraha.
+
+2. Deployment for customers. The Software may be deployed to operate services
+   for customers of PT Datacomm Diangraha under a written agreement. Such
+   deployment does not grant the customer any licence to the source code.
+
+3. No redistribution. The Software may not be distributed, sublicensed, sold,
+   published or disclosed to any third party without prior written approval
+   from PT Datacomm Diangraha.
+
+4. Third-party components. The Software includes or calls third-party
+   components under their own licences, listed in THIRD_PARTY_NOTICES.md.
+   Those licences apply to those components and are not changed by this
+   notice.
+
+5. No warranty. The Software is provided "as is", without warranty of any
+   kind, to the extent permitted by applicable law.
+
+[VERIFY: review by PT Datacomm Diangraha legal before first external deployment]
