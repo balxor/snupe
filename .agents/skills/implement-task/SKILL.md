@@ -18,7 +18,7 @@ description: Implement one task from tasks/ end to end (read spec, test first, i
 6. For each acceptance criterion, write a test named after it. Run it and confirm it fails.
 7. Implement the smallest change that makes the tests pass. Follow `docs/08-engineering/conventions.md`.
 8. Run `make task-verify ID=<ID>`. Fix failures. After three failed attempts on the same error, stop with `blocked`.
-9. If you changed a contract, follow `skills/contract-change/SKILL.md` before continuing.
+9. If you changed a contract, follow `.agents/skills/contract-change/SKILL.md` before continuing.
 10. Append to `progress/log.md` using the entry format in that file.
 11. Set status to `review`. Commit with Conventional Commits and `Task: <ID>` in the body. Push and open a PR using `.github/pull_request_template.md`.
 

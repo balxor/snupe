@@ -27,7 +27,7 @@ Dev-only tools under copyleft licences (GPL, AGPL) are allowed because they are 
 
 ## MCP servers
 
-Configuration: `.mcp/servers.json`.
+Configuration: `.dsh/mcp.json` (source, read by DeepSeek Harness through a project-MCP plugin) and `.mcp.json` (identical copy for Claude Code and other harnesses). Secrets come from environment variables or the git-ignored `.dsh/.env`.
 
 | Server | Source | Purpose | Permission granted | Environments |
 |--------|--------|---------|--------------------|--------------|

@@ -8,7 +8,7 @@ description: Change a Phase 2 prompt template, context builder or model, then me
 ## Steps
 
 1. Prompts live in `workers/<worker>/prompts/<function>/v<N>.md`. Never edit a released version; copy to `v<N+1>`.
-2. Output must keep matching the JSON schema in `specs/llm/`. Schema changes follow `skills/contract-change/SKILL.md`.
+2. Output must keep matching the JSON schema in `specs/llm/`. Schema changes follow `.agents/skills/contract-change/SKILL.md`.
 3. Code from scanned repositories goes only inside the delimited data block of the template. Do not add instructions that depend on content inside that block.
 4. Run the evaluation: `make -C workers/eval-harness run PROMPT=<function>/v<N+1> MODEL=<id>`.
 5. Compare with the current release:

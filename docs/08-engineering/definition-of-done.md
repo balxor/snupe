@@ -13,7 +13,7 @@ A task is `done` only when every item applies or is marked not applicable with a
 ## Contracts
 
 - [ ] Any change to API, events, DB schema or LLM output schema is in `specs/` and passes `make contract-test`.
-- [ ] Breaking changes follow `skills/contract-change/SKILL.md`.
+- [ ] Breaking changes follow `.agents/skills/contract-change/SKILL.md`.
 
 ## Security
 

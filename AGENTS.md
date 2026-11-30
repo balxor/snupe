@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for any coding agent working in this repository (Claude Code, OpenCode, Aider, Cline, Roo Code, Codex, Cursor), regardless of the model behind it (Claude, DeepSeek, Qwen, GPT or others). This file is the single source of agent instructions. Tool-specific files (`CLAUDE.md`, `CONVENTIONS.md`, `.cursor/rules/`) only point here.
+Instructions for any coding agent working in this repository (DeepSeek Harness, Claude Code, OpenCode, Aider, Cline, Roo Code, Codex, Cursor), regardless of the model behind it (Claude, DeepSeek, Qwen, GPT or others). The primary harness is DeepSeek Harness Desktop (setup: `docs/09-agents/harness-setup.md`). This file is the single source of agent instructions. Tool-specific files (`CLAUDE.md`, `CONVENTIONS.md`, `.cursor/rules/`) only point here.
 
 ## 1. Project
 
@@ -69,7 +69,7 @@ specs/                  Contracts: OpenAPI, AsyncAPI, SQL, JSON schema
 deploy/                 Helm charts, local compose
 docs/                   Architecture and engineering docs
 tasks/                  Task backlog and task files
-skills/                 Agent skills (procedures)
+.agents/skills/                 Agent skills (procedures)
 progress/               Progress log
 ```
 
@@ -83,20 +83,20 @@ These come from `docs/09-agents/guardrails.md`. Breaking any of them fails revie
 - Every new table carries `tenant_id` and an RLS policy.
 - Do not commit secrets, tokens, `.env` files or customer data.
 - Do not change files outside the task's `Allowed paths`.
-- Do not change `specs/` without following `skills/contract-change/SKILL.md`.
+- Do not change `specs/` without following `.agents/skills/contract-change/SKILL.md`.
 
 ## 7. Skills
 
-Procedures for recurring work live in `skills/<name>/SKILL.md`. If your harness supports Agent Skills, it loads them. If not, read the matching file before doing that kind of work.
+Procedures for recurring work live in `.agents/skills/<name>/SKILL.md`. If your harness supports Agent Skills, it loads them. If not, read the matching file before doing that kind of work.
 
 | Work | Skill file |
 |------|------------|
-| Implementing any task | `skills/implement-task/SKILL.md` |
-| Writing or changing an Opengrep rule | `skills/write-opengrep-rule/SKILL.md` |
-| Adding an analyzer | `skills/add-analyzer/SKILL.md` |
-| Changing OpenAPI, AsyncAPI or JSON schema | `skills/contract-change/SKILL.md` |
-| Database migration | `skills/db-migration/SKILL.md` |
-| Changing an LLM prompt or model (Phase 2) | `skills/llm-prompt-change/SKILL.md` |
+| Implementing any task | `.agents/skills/implement-task/SKILL.md` |
+| Writing or changing an Opengrep rule | `.agents/skills/write-opengrep-rule/SKILL.md` |
+| Adding an analyzer | `.agents/skills/add-analyzer/SKILL.md` |
+| Changing OpenAPI, AsyncAPI or JSON schema | `.agents/skills/contract-change/SKILL.md` |
+| Database migration | `.agents/skills/db-migration/SKILL.md` |
+| Changing an LLM prompt or model (Phase 2) | `.agents/skills/llm-prompt-change/SKILL.md` |
 
 ## 8. Tools
 

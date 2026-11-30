@@ -24,7 +24,7 @@ description: Change an API (OpenAPI), event (AsyncAPI), database schema or LLM J
 1. Do not edit the existing version in place.
    - API: add the new shape under `/v2/...` or as a new field, keep the old one, mark old as `deprecated: true`.
    - Event: publish a new payload version with `schema_version` incremented; consumers accept both for one release.
-   - DB: follow `skills/db-migration/SKILL.md` (expand, migrate, contract).
+   - DB: follow `.agents/skills/db-migration/SKILL.md` (expand, migrate, contract).
 2. Add an ADR if the change alters a documented decision.
 3. List every consumer in the PR description (search for the operation ID, subject or table name).
 4. Removal of the old version happens in a later task, at least one release after.

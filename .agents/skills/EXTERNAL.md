@@ -1,11 +1,11 @@
 # External Skills and References
 
-Open source skills and references that agents may use. Adopt an external skill only after checking its licence and copying it into `skills/` with attribution; do not load skills from remote URLs at run time.
+Open source skills and references that agents may use. Adopt an external skill only after checking its licence and copying it into `.agents/skills/` with attribution; do not load skills from remote URLs at run time.
 
 | Name | Source | Licence | Use in this project | Status |
 |------|--------|---------|---------------------|--------|
 | `anthropics/skills` collection | github.com/anthropics/skills | Mixed; check per skill `[VERIFY]` | Reference format for `SKILL.md`; selected document and testing skills | Review |
-| Agent Skills specification | agentskills.io | Open specification `[VERIFY]` | Format used by `skills/` | Adopted |
+| Agent Skills specification | agentskills.io | Open specification `[VERIFY]` | Format used by `.agents/skills/` | Adopted |
 | AGENTS.md convention | agents.md | Open convention | Format of `AGENTS.md` | Adopted |
 | Model Context Protocol reference servers | github.com/modelcontextprotocol/servers | MIT `[VERIFY]` | `fetch` server | Adopted |
 | GitHub MCP server | github.com/github/github-mcp-server | MIT `[VERIFY]` | Issues, PRs, CI | Adopted |
