@@ -40,7 +40,6 @@ All components run inside the operator's infrastructure. Source code, findings a
 | [progress](progress) | Progress log |
 | [adr](adr) | Architecture Decision Records |
 | [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Proprietary licence (internal DTrust) and third-party licence policy |
-| [SECURITY.md](SECURITY.md) | Vulnerability reporting and response targets |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per release ([release policy](docs/06-operations/release-policy.md)) |
 | [diagrams](diagrams) | Mermaid sources |
 

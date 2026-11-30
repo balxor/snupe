@@ -26,7 +26,7 @@ Separate version streams:
 |--------------|---------|
 | MINOR | Every 4 weeks |
 | PATCH | As needed |
-| Security PATCH | Per targets in `SECURITY.md` |
+| Security PATCH | Critical within 7 days, high within 30 days of confirmation |
 | Rule pack | Weekly to `canary`, promoted to `stable` after 7 days |
 
 ## Support
