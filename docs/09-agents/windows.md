@@ -39,11 +39,11 @@ Forward slashes or backslashes both work; the scripts convert the path for Git B
 
 ### Which profile
 
-DSH Desktop owns the profile `desktop` exclusively while it runs; the DSH CLI cannot change that profile. Two setups are possible. Check which one your Desktop build supports `[VERIFY]`:
+DSH Desktop owns the profile `desktop` exclusively while it runs; the DSH CLI cannot change that profile. The team's DSH Desktop on Windows 11 can open other profiles (confirmed 2026-11-30), so the standard setup is the first row. The second row is a fallback for builds that cannot.
 
 | Desktop can open profile `snupe` | Setup |
 |----------------------------------|-------|
-| Yes | Keep `DSH_PROFILE` empty. `make agent-setup` installs plugins into `snupe` through the CLI. Open profile `snupe` in Desktop. |
+| Yes (standard) | Keep `DSH_PROFILE` empty. `make agent-setup` installs plugins into `snupe` through the CLI. Open profile `snupe` in Desktop. |
 | No | Set `DSH_PROFILE=desktop` in `.dsh/.env`. `make agent-setup` prints the plugin list and versions; install them from the Desktop plugin marketplace. `make agent-check` then verifies the installed versions. |
 
 ## Run
