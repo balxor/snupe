@@ -1,0 +1,138 @@
+asyncapi: 3.0.0
+info:
+  title: Snupe internal events
+  version: 0.1.0
+  description: NATS JetStream subjects. Every payload carries schema_version and tenant_id.
+defaultContentType: application/json
+servers:
+  nats:
+    host: nats.sast-data.svc:4222
+    protocol: nats
+channels:
+  scanRequested:
+    address: t.{tenant}.scan.requested
+    parameters: {tenant: {$ref: '#/components/parameters/tenant'}}
+    messages: {ScanRequested: {$ref: '#/components/messages/ScanRequested'}}
+  analyzerJob:
+    address: t.{tenant}.analyzer.job
+    parameters: {tenant: {$ref: '#/components/parameters/tenant'}}
+    messages: {AnalyzerJob: {$ref: '#/components/messages/AnalyzerJob'}}
+  sarifUploaded:
+    address: t.{tenant}.sarif.uploaded
+    parameters: {tenant: {$ref: '#/components/parameters/tenant'}}
+    messages: {SarifUploaded: {$ref: '#/components/messages/SarifUploaded'}}
+  findingsUpdated:
+    address: t.{tenant}.findings.updated
+    parameters: {tenant: {$ref: '#/components/parameters/tenant'}}
+    messages: {FindingsUpdated: {$ref: '#/components/messages/FindingsUpdated'}}
+  scanCompleted:
+    address: t.{tenant}.scan.completed
+    parameters: {tenant: {$ref: '#/components/parameters/tenant'}}
+    messages: {ScanCompleted: {$ref: '#/components/messages/ScanCompleted'}}
+  fixRequested:
+    address: t.{tenant}.fix.requested
+    parameters: {tenant: {$ref: '#/components/parameters/tenant'}}
+    messages: {FixRequested: {$ref: '#/components/messages/FixRequested'}}
+operations:
+  publishScanRequested: {action: send, channel: {$ref: '#/channels/scanRequested'}, summary: webhook-receiver, platform-api}
+  consumeScanRequested: {action: receive, channel: {$ref: '#/channels/scanRequested'}, summary: scan-orchestrator}
+  publishAnalyzerJob: {action: send, channel: {$ref: '#/channels/analyzerJob'}, summary: scan-orchestrator}
+  consumeAnalyzerJob: {action: receive, channel: {$ref: '#/channels/analyzerJob'}, summary: runner, customer agent}
+  publishSarifUploaded: {action: send, channel: {$ref: '#/channels/sarifUploaded'}, summary: runner, platform-api}
+  consumeSarifUploaded: {action: receive, channel: {$ref: '#/channels/sarifUploaded'}, summary: findings-ingestor}
+  publishFindingsUpdated: {action: send, channel: {$ref: '#/channels/findingsUpdated'}, summary: findings-ingestor}
+  consumeFindingsUpdated: {action: receive, channel: {$ref: '#/channels/findingsUpdated'}, summary: policy-engine, triage-worker}
+  publishScanCompleted: {action: send, channel: {$ref: '#/channels/scanCompleted'}, summary: scan-orchestrator}
+  consumeScanCompleted: {action: receive, channel: {$ref: '#/channels/scanCompleted'}, summary: scm-notifier, report-service}
+  publishFixRequested: {action: send, channel: {$ref: '#/channels/fixRequested'}, summary: platform-api}
+  consumeFixRequested: {action: receive, channel: {$ref: '#/channels/fixRequested'}, summary: autofix-worker}
+components:
+  parameters:
+    tenant:
+      description: Tenant UUID without dashes
+  schemas:
+    Envelope:
+      type: object
+      required: [schema_version, event_id, tenant_id, occurred_at]
+      properties:
+        schema_version: {type: integer, const: 1}
+        event_id: {type: string, format: uuid}
+        tenant_id: {type: string, format: uuid}
+        occurred_at: {type: string, format: date-time}
+        trace_id: {type: string}
+  messages:
+    ScanRequested:
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            required: [scan_id, project_id, type, head_sha, trigger]
+            properties:
+              scan_id: {type: string, format: uuid}
+              project_id: {type: string, format: uuid}
+              type: {type: string, enum: [diff, full]}
+              head_sha: {type: string}
+              base_sha: {type: string}
+              ref: {type: string}
+              mr_iid: {type: integer}
+              trigger: {type: string, enum: [webhook, api, schedule, cli]}
+    AnalyzerJob:
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            required: [job_id, scan_id, analyzer, repo_url, head_sha, output_key, timeout_seconds]
+            properties:
+              job_id: {type: string, format: uuid}
+              scan_id: {type: string, format: uuid}
+              analyzer: {type: string, enum: [opengrep, joern, gitleaks, trivy, gosec, bandit, spotbugs]}
+              repo_url: {type: string}
+              head_sha: {type: string}
+              base_sha: {type: string}
+              rule_bundle_key: {type: string}
+              rule_bundle_digest: {type: string}
+              output_key: {type: string}
+              timeout_seconds: {type: integer, maximum: 7200}
+    SarifUploaded:
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            required: [scan_id, job_id, analyzer, object_key, sha256]
+            properties:
+              scan_id: {type: string, format: uuid}
+              job_id: {type: string, format: uuid}
+              analyzer: {type: string}
+              object_key: {type: string}
+              sha256: {type: string}
+              exit_code: {type: integer}
+    FindingsUpdated:
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            required: [scan_id, project_id, new_ids, existing_ids, fixed_ids]
+            properties:
+              scan_id: {type: string, format: uuid}
+              project_id: {type: string, format: uuid}
+              new_ids: {type: array, items: {type: string, format: uuid}}
+              existing_ids: {type: array, items: {type: string, format: uuid}}
+              fixed_ids: {type: array, items: {type: string, format: uuid}}
+    ScanCompleted:
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            required: [scan_id, status]
+            properties:
+              scan_id: {type: string, format: uuid}
+              status: {type: string, enum: [completed, partial, failed]}
+    FixRequested:
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            required: [finding_id, requested_by]
+            properties:
+              finding_id: {type: string, format: uuid}
+              requested_by: {type: string}
