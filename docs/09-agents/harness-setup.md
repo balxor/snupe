@@ -38,6 +38,8 @@ DeepSeek Harness (DSH) is the primary harness for this project. The desktop app 
 
 ### One-time setup per machine
 
+On Windows 11, first complete [windows.md](windows.md) (Git Bash, make, jq, Node.js, Docker Desktop, and the profile choice for DSH Desktop).
+
 1. Install DeepSeek Harness Desktop and sign in or set the DeepSeek API key in the app settings.
 2. From the repository root run `make agent-setup`. It installs the plugins pinned in `.dsh/profile/plugins.lock.json` into the DSH profile `snupe`, copies `.dsh/profile/cordis.patch.yml` into that profile, and creates `.dsh/.env` from `.dsh/.env.example`. Details: [dsh-plugins.md](dsh-plugins.md).
 3. In DSH Desktop, switch the work profile to `snupe`.

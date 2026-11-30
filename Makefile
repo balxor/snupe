@@ -1,7 +1,8 @@
 # Snupe developer and agent interface.
 # Agents MUST use these targets instead of calling tools directly.
 
-SHELL := /usr/bin/env bash
+# "bash" resolves to Git Bash on Windows and system bash elsewhere.
+SHELL := bash
 .SHELLFLAGS := -euo pipefail -c
 
 GO_VERSION        ?= 1.23
