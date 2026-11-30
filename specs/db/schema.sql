@@ -1,0 +1,155 @@
+-- Snupe target schema (Phase 1). Migrations in specs/db/migrations/ must produce this schema.
+-- Every tenant table: tenant_id + RLS. Application role: snupe_app (no DDL, no BYPASSRLS).
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TYPE severity AS ENUM ('critical', 'high', 'medium', 'low', 'info');
+CREATE TYPE finding_state AS ENUM ('open', 'confirmed', 'false_positive', 'accepted_risk', 'fixed');
+CREATE TYPE scan_type AS ENUM ('diff', 'full');
+CREATE TYPE scan_status AS ENUM ('queued', 'running', 'completed', 'partial', 'failed');
+CREATE TYPE run_status AS ENUM ('queued', 'running', 'succeeded', 'failed', 'timeout');
+CREATE TYPE actor_type AS ENUM ('user', 'system', 'llm');
+
+CREATE TABLE tenant (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name             text NOT NULL,
+    deployment_class text NOT NULL DEFAULT 'pooled' CHECK (deployment_class IN ('pooled', 'dedicated')),
+    created_at       timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE project (
+    id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id         uuid NOT NULL REFERENCES tenant(id),
+    name              text NOT NULL,
+    scm_provider      text NOT NULL CHECK (scm_provider IN ('github', 'gitlab', 'bitbucket', 'generic_git')),
+    repo_url          text NOT NULL,
+    default_branch    text NOT NULL DEFAULT 'main',
+    tags              text[] NOT NULL DEFAULT '{}',
+    scan_mode         text NOT NULL DEFAULT 'central' CHECK (scan_mode IN ('central', 'agent', 'ci')),
+    rule_pack_channel text NOT NULL DEFAULT 'stable' CHECK (rule_pack_channel IN ('stable', 'canary')),
+    created_at        timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (tenant_id, repo_url)
+);
+
+CREATE TABLE scan (
+    id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id         uuid NOT NULL,
+    project_id        uuid NOT NULL REFERENCES project(id),
+    type              scan_type NOT NULL,
+    status            scan_status NOT NULL DEFAULT 'queued',
+    head_sha          char(40) NOT NULL,
+    base_sha          char(40),
+    ref               text,
+    mr_iid            int,
+    trigger           text NOT NULL,
+    rule_pack_version text,
+    rule_pack_digest  text,
+    created_at        timestamptz NOT NULL DEFAULT now(),
+    finished_at       timestamptz
+);
+CREATE INDEX scan_tenant_project_idx ON scan (tenant_id, project_id, created_at DESC);
+
+CREATE TABLE analyzer_run (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id   uuid NOT NULL,
+    scan_id     uuid NOT NULL REFERENCES scan(id),
+    analyzer    text NOT NULL,
+    status      run_status NOT NULL DEFAULT 'queued',
+    exit_code   int,
+    sarif_key   text,
+    sarif_sha256 char(64),
+    attempts    int NOT NULL DEFAULT 0,
+    started_at  timestamptz,
+    finished_at timestamptz
+);
+CREATE INDEX analyzer_run_scan_idx ON analyzer_run (tenant_id, scan_id);
+
+CREATE TABLE finding (
+    id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id          uuid NOT NULL,
+    project_id         uuid NOT NULL REFERENCES project(id),
+    fingerprint        char(64) NOT NULL,
+    rule_id            text NOT NULL,
+    cwe                int[] NOT NULL DEFAULT '{}',
+    owasp              text[] NOT NULL DEFAULT '{}',
+    severity           severity NOT NULL,
+    state              finding_state NOT NULL DEFAULT 'open',
+    message            text NOT NULL,
+    file_path          text NOT NULL,
+    start_line         int NOT NULL,
+    end_line           int NOT NULL,
+    enclosing_symbol   text,
+    snippet_enc        bytea,
+    code_flow          jsonb,
+    sources            text[] NOT NULL,
+    branch             text NOT NULL,
+    first_seen_scan_id uuid NOT NULL REFERENCES scan(id),
+    last_seen_scan_id  uuid NOT NULL REFERENCES scan(id),
+    accepted_until     timestamptz,
+    created_at         timestamptz NOT NULL DEFAULT now(),
+    updated_at         timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (project_id, branch, fingerprint)
+);
+CREATE INDEX finding_tenant_state_idx ON finding (tenant_id, project_id, state, severity);
+
+CREATE TABLE finding_event (
+    id          bigserial,
+    tenant_id   uuid NOT NULL,
+    finding_id  uuid NOT NULL,
+    actor_type  actor_type NOT NULL,
+    actor_id    text NOT NULL,
+    from_state  finding_state,
+    to_state    finding_state NOT NULL,
+    reason      text,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE suppression (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id   uuid NOT NULL,
+    project_id  uuid NOT NULL REFERENCES project(id),
+    kind        text NOT NULL CHECK (kind IN ('path', 'rule')),
+    value       text NOT NULL,
+    reason      text NOT NULL,
+    created_by  text NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE policy (
+    project_id          uuid PRIMARY KEY REFERENCES project(id),
+    tenant_id           uuid NOT NULL,
+    version             int NOT NULL DEFAULT 1,
+    rego                text NOT NULL,
+    partial_scan_passes boolean NOT NULL DEFAULT false,
+    updated_at          timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE audit_log (
+    id          bigserial,
+    tenant_id   uuid,
+    actor       text NOT NULL,
+    action      text NOT NULL,
+    target      text NOT NULL,
+    detail      jsonb,
+    prev_hash   char(64),
+    hash        char(64) NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+
+-- Row-Level Security
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['project','scan','analyzer_run','finding','finding_event','suppression','policy'] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
+    EXECUTE format($p$CREATE POLICY tenant_isolation ON %I
+                    USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
+                    WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid)$p$, t);
+  END LOOP;
+END $$;
+
+-- Append-only tables
+REVOKE UPDATE, DELETE ON finding_event, audit_log FROM snupe_app;

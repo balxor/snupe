@@ -1,0 +1,10 @@
+# Profile patch layer for the 'snupe' DSH profile.
+# Copied to $DSH_HOME/profiles/snupe/cordis.patch.yml by `make agent-setup`.
+# Applied after plugin bundles, before the home-level $DSH_HOME/cordis.patch.yml.
+#
+# Row ids and config keys must match the plugin README for the pinned version [VERIFY].
+
+- id: workspace-mcp
+  name: dsh-workspace-mcp
+  config:
+    files: ['.dsh/mcp.json']   # read only the project file; do not fall back to other tools' files

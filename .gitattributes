@@ -1,0 +1,5 @@
+# Keep LF line endings so bash scripts and Makefile work in Git Bash on Windows.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.zst binary
