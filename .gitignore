@@ -1,0 +1,10 @@
+# Local secrets for agent harnesses
+.env
+.dsh/.env
+.dsh/*.local.json
+
+# Build and tool output
+/bin/
+/.out/
+*.sarif
+!specs/sarif/examples/**/*.sarif

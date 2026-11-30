@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://snupe.internal/specs/llm/triage-v1.schema.json",
+  "title": "Triage verdict v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "confidence", "rationale", "evidence"],
+  "properties": {
+    "verdict": {"enum": ["true_positive", "false_positive", "uncertain"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "rationale": {"type": "string", "maxLength": 2000},
+    "evidence": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "start_line", "end_line", "role"],
+        "properties": {
+          "file": {"type": "string"},
+          "start_line": {"type": "integer", "minimum": 1},
+          "end_line": {"type": "integer", "minimum": 1},
+          "role": {"enum": ["source", "sink", "sanitizer", "guard", "other"]}
+        }
+      }
+    }
+  }
+}

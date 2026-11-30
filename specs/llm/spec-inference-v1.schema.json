@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://snupe.internal/specs/llm/spec-inference-v1.schema.json",
+  "title": "Taint spec labels v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["labels"],
+  "properties": {
+    "labels": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symbol", "label", "confidence"],
+        "properties": {
+          "symbol": {"type": "string", "description": "Fully qualified method name"},
+          "label": {"enum": ["source", "sink", "sanitizer", "none"]},
+          "argument_index": {"type": "integer", "minimum": -1, "description": "Tainted argument for sinks; -1 for return value"},
+          "cwe": {"type": "integer"},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}
