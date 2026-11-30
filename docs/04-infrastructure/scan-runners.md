@@ -58,4 +58,4 @@ Cluster Autoscaler or Karpenter adds `runner` nodes when pods are pending.
 - Single binary or Helm chart deployed in the customer network.
 - Outbound gRPC stream to `agent-gateway` with mTLS; no inbound ports.
 - Pulls jobs for its tenant only, runs the same runner images locally (Docker or Kubernetes), uploads SARIF.
-- Agent certificate issued by Vault PKI, TTL 30 days, auto-renewed.
+- Agent certificate issued by OpenBao PKI, TTL 30 days, auto-renewed.

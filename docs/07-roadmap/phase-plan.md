@@ -6,7 +6,7 @@ Durations assume one team of 6 engineers (3 backend, 1 frontend, 1 platform/SRE,
 
 | Milestone | Content | Duration | Depends on |
 |-----------|---------|----------|------------|
-| M1.1 Foundation | Cluster, Argo CD, PostgreSQL, NATS, object storage, Vault, observability | 4 weeks | none |
+| M1.1 Foundation | Cluster, Argo CD, PostgreSQL, NATS, object storage, OpenBao, observability | 4 weeks | none |
 | M1.2 Scan pipeline | webhook-receiver, orchestrator, Opengrep runner, ingestor, fingerprinting | 6 weeks | M1.1 |
 | M1.3 SCM integration | GitLab and GitHub apps, MR comments, commit status, policy engine | 4 weeks | M1.2 |
 | M1.4 Rules v1 | 400 rules across 7 languages, rule CI, regression corpus | 10 weeks (parallel from M1.2) | M1.2 runner |

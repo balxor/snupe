@@ -60,4 +60,4 @@ All components run inside the operator's infrastructure. Source code, findings a
 | Pipeline | Scan orchestrator, SARIF normalizer, deduplicator | Triage assistant, autofix worker |
 | Data | PostgreSQL, object storage, NATS JetStream | pgvector code index |
 | Serving | API gateway, web UI, SCM integration | vLLM inference cluster (GPU) |
-| Ops | Prometheus, Loki, Tempo, Argo CD, Vault | LLM evaluation harness, prompt registry |
+| Ops | Prometheus, Loki, Tempo, Argo CD, OpenBao | LLM evaluation harness, prompt registry |

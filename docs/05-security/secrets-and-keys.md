@@ -2,21 +2,21 @@
 
 ## Secrets
 
-- HashiCorp Vault (or OpenBao) in HA mode with integrated storage (Raft).
-- Kubernetes workloads authenticate through the Vault Kubernetes auth method.
-- Secrets injected by Vault Secrets Operator into Kubernetes Secrets, or read at runtime by services.
+- OpenBao in HA mode with integrated storage (Raft).
+- Kubernetes workloads authenticate through the OpenBao Kubernetes auth method.
+- Secrets injected by External Secrets Operator (OpenBao provider) into Kubernetes Secrets, or read at runtime by services.
 - SCM app private keys and webhook secrets stored per tenant integration under `kv/tenants/<t>/scm/<integration>`.
 
 ## Encryption keys
 
 | Data | Key | Rotation |
 |------|-----|----------|
-| Object storage (tenant prefixes) | Per-tenant key in Vault Transit, SSE-KMS via MinIO KES | 90 days |
-| PostgreSQL columns with code (snippets, RAG chunks) | Per-tenant data key, envelope encryption via Vault Transit | 90 days |
+| Object storage (tenant prefixes) | Per-tenant key in OpenBao Transit, SSE-KMS through the object store KMS integration [VERIFY: OpenBao Transit support in the chosen object store] | 90 days |
+| PostgreSQL columns with code (snippets, RAG chunks) | Per-tenant data key, envelope encryption via OpenBao Transit | 90 days |
 | Disk encryption | Node-level (LUKS) or storage-layer encryption | Per infrastructure policy |
 | Backups | Separate backup key | 1 year |
 
-Tenant offboarding destroys the tenant key in Vault Transit, which renders remaining encrypted tenant data unreadable (crypto-shredding), followed by physical deletion.
+Tenant offboarding destroys the tenant key in OpenBao Transit, which renders remaining encrypted tenant data unreadable (crypto-shredding), followed by physical deletion.
 
 ## Source code handling
 

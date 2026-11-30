@@ -7,7 +7,7 @@ Snupe is a security product that handles customer source code. Vulnerabilities i
 | Reporter | Channel |
 |----------|---------|
 | DTrust employees and contractors | Internal security issue tracker, project `SNUPE-SEC`, visibility restricted `[VERIFY: tracker name]` |
-| Customers and external researchers | `security@datacomm.co.id` `[VERIFY: address]`, PGP key published on request |
+| Customers and external researchers | `roxlab.org@gmail.com`, PGP key published on request |
 
 Do not open public GitHub issues or pull requests for vulnerabilities. Include: affected version, component, steps to reproduce, impact, and whether customer data may be exposed.
 

@@ -55,7 +55,7 @@ services/<name>/
 ## Configuration
 
 - Twelve-factor: configuration from environment only.
-- Secrets read from files mounted by Vault Secrets Operator (`*_FILE` env vars), never from plain env vars in production.
+- Secrets read from files mounted by External Secrets Operator from OpenBao (`*_FILE` env vars), never from plain env vars in production.
 
 ## Tests
 

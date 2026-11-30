@@ -9,3 +9,6 @@ All notable changes to Snupe are documented here. Format: [Keep a Changelog](htt
 - Agent development kit: `AGENTS.md`, specs, skills, Phase 1 backlog, DeepSeek Harness setup.
 - UI standard based on Carbon Design System v11 (ADR-0007).
 - Licence, third-party notices, security policy and release policy.
+
+### Changed
+- Secrets, PKI and Transit encryption use OpenBao instead of HashiCorp Vault (ADR-0008).

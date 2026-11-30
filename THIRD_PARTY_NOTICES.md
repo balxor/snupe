@@ -38,7 +38,9 @@ Adding a component to a shipped image or service requires a row below in the sam
 | NATS Server | Apache-2.0 | Message broker |
 | Valkey | BSD-3-Clause | Cache |
 | MinIO | AGPL-3.0 | **Not allowed as shipped component under this policy.** Use Ceph RGW (LGPL-2.1, separate service) or a customer-provided S3 endpoint; MinIO only in local development `[VERIFY: decision]` |
-| HashiCorp Vault | BSL 1.1 | **Not allowed.** Use OpenBao (MPL-2.0) `[VERIFY: decision]` |
+| HashiCorp Vault | BSL 1.1 | **Not allowed** (ADR-0008). OpenBao is used instead. |
+| OpenBao | MPL-2.0 | Secrets, PKI, Transit encryption (ADR-0008) |
+| External Secrets Operator | Apache-2.0 | Sync secrets from OpenBao to Kubernetes |
 | Open Policy Agent | Apache-2.0 | Policy engine library |
 | Envoy | Apache-2.0 | Gateway |
 | Keycloak | Apache-2.0 | Bundled IdP |

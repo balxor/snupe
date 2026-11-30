@@ -11,7 +11,7 @@ flowchart TB
             PG[(CloudNativePG<br/>3 instances)]
             NATS[[NATS JetStream<br/>3 nodes]]
             MINIO[(MinIO / Ceph RGW)]
-            VAULT[Vault HA]
+            BAO[OpenBao HA]
         end
         subgraph ns-runners["ns: sast-run-<tenant> (one per tenant)"]
             JOBS[Runner Jobs]
@@ -27,7 +27,7 @@ flowchart TB
             GRAF[Grafana]
         end
     end
-    GW --> SVC --> PG & NATS & MINIO & VAULT
+    GW --> SVC --> PG & NATS & MINIO & BAO
     SVC --> JOBS
     SVC --> VLLM
 ```

@@ -21,11 +21,11 @@ Defined in [triage-workflow.md](../02-phase-1-rules-engine/triage-workflow.md). 
 | Identity | Mechanism | Lifetime |
 |----------|-----------|----------|
 | Service to service | Mesh mTLS (SPIFFE IDs) | Hours, auto-rotated |
-| Service to PostgreSQL | Vault database secrets engine | 1 hour |
+| Service to PostgreSQL | OpenBao database secrets engine | 1 hour |
 | Runner to SCM | Per-job token minted from GitHub App or GitLab token | 15 minutes |
 | Runner to object storage | Pre-signed URL | 30 minutes |
 | CI CLI to API | Project-scoped API token, hashed at rest (Argon2id) | Until revoked, max 1 year |
-| Agent to platform | Vault PKI certificate | 30 days |
+| Agent to platform | OpenBao PKI certificate | 30 days |
 
 ## API tokens
 

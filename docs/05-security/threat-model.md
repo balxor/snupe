@@ -9,8 +9,8 @@ Scope: platform components in [container-view.md](../01-architecture/container-v
 | scan runner | Malicious repo impersonating config: platform config only from DB, never from repo | Analyzer binary tampering: signed images, admission policy (Kyverno verifyImages) | Job logs retained | Code exfiltration: egress denied after clone, no SA token | Zip bombs, huge repos: size limits, `activeDeadlineSeconds` | Container escape: non-root, seccomp, no capabilities; gVisor optional |
 | findings-ingestor | Fake SARIF upload: pre-signed URL bound to job ID; job ID checked | SARIF modification: object checksum verified | Ingest events logged | n/a | Oversized SARIF: 200 MB cap, streaming parser | n/a |
 | rule-registry | Fake rule bundle: cosign signature verified by runner | Bundle tampering: digest pinned per scan | Publishing logged with author | n/a | n/a | Rule author role separate from tenant roles |
-| PostgreSQL | Credential theft: Vault dynamic credentials, 1 h TTL | n/a | `pgaudit` for DDL and role changes | Per-tenant RLS, encryption at rest | Connection limits via PgBouncer | App role has no DDL rights |
-| customer agent | Stolen agent cert: short TTL, revocation via Vault CRL | mTLS | Agent actions logged | Agent sees only its tenant jobs | n/a | Agent runs non-root |
+| PostgreSQL | Credential theft: OpenBao dynamic credentials, 1 h TTL | n/a | `pgaudit` for DDL and role changes | Per-tenant RLS, encryption at rest | Connection limits via PgBouncer | App role has no DDL rights |
+| customer agent | Stolen agent cert: short TTL, revocation via OpenBao CRL | mTLS | Agent actions logged | Agent sees only its tenant jobs | n/a | Agent runs non-root |
 
 ## Malicious repository content
 

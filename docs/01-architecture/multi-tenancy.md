@@ -11,7 +11,7 @@ The platform uses a pooled control plane and isolated execution. Decision record
 | Object storage | Prefix `tenants/<tenant_id>/`; IAM policy per service scoped by prefix; SSE with per-tenant key |
 | Queue | Subject prefix `t.<tenant_id>.`; NATS accounts per tenant with per-account limits |
 | Scan execution | One Kubernetes namespace per tenant for runner pods; NetworkPolicy deny-all except SCM egress and object storage |
-| Encryption keys | Per-tenant data key in Vault Transit; key rotation every 90 days |
+| Encryption keys | Per-tenant data key in OpenBao Transit; key rotation every 90 days |
 | LLM (Phase 2) | Shared inference pool, stateless requests; no prompt caching across tenants (`enable_prefix_caching` scoped by tenant, or disabled) |
 
 ## Dedicated tenant option
