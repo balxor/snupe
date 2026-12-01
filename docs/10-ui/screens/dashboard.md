@@ -27,6 +27,22 @@ The user sees the current security posture of all projects in one tenant and dec
 | Finding terbaru table | 4 | 8 | 16 | 11 | 11 | narrow |
 | Scan terbaru list | 4 | 8 | 16 | 5 | 5 | narrow |
 
+## Mobile (below 672 px)
+
+| Element | Behaviour |
+|---------|-----------|
+| Header | Menu, product mark, search icon button, notifications, account. Tenant name, search field, help and app switcher hidden |
+| Side nav | Off-canvas overlay 280 px from the menu button, with a scrim that closes it; labels always shown |
+| Page padding | 16 px; gap between regions 16 px |
+| Page controls | Period switcher, project selector and primary action wrap and share the full width |
+| KPI tiles | One column; primary number 42 px; sparkline scales to the tile width |
+| Charts | One column; legend rows 44 px high |
+| Finding terbaru | Table replaced by a stacked list: severity, status, time, rule, file, project per item |
+| Touch targets | Icon buttons, nav items, legend rows and pagination at least 44 x 44 px |
+| Overflow | No horizontal page scroll at 320 px; grids use `minmax(min(100%, N), 1fr)` |
+
+Mobile mockup: [../mockups/dashboard/DashboardMobile.dc.html](../mockups/dashboard/DashboardMobile.dc.html)
+
 ## Region map (priority order, F pattern, UI-43)
 1. Page header: title, project count and freshness; right side: period segmented control (7, 30, 90 hari), project selector, primary action "Jalankan scan".
 2. Status notification: new critical findings since yesterday, with "Tinjau sekarang".

@@ -4,7 +4,7 @@ Approved mockups per screen. Each mockup has a screen spec in [../screens](../sc
 
 | Screen | Mockup source | Screen spec | Status |
 |--------|---------------|-------------|--------|
-| Dashboard keamanan | [dashboard/Dashboard.dc.html](dashboard/Dashboard.dc.html) | [dashboard.md](../screens/dashboard.md) | Draft for review |
+| Dashboard keamanan | [dashboard/Dashboard.dc.html](dashboard/Dashboard.dc.html), mobile: [dashboard/DashboardMobile.dc.html](dashboard/DashboardMobile.dc.html) | [dashboard.md](../screens/dashboard.md) | Draft for review |
 
 ## Format
 
