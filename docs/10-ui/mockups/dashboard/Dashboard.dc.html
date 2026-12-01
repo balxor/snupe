@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Dashboard keamanan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<style>
+body{margin:0;background:#fff;color:#161616;font-family:'IBM Plex Sans',system-ui,sans-serif}
+a{color:#0b3c8c}a:hover{color:#072a63}
+button,input,select{font-family:inherit}
+:focus-visible{outline:2px solid #0b3c8c;outline-offset:-2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px 16px;z-index:9}
+*{scrollbar-width:thin;scrollbar-color:#0b3c8c #e0e0e0}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#0b3c8c;border-radius:4px}::-webkit-scrollbar-track{background:#e0e0e0}::-webkit-scrollbar-button{display:none}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:12px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+<a class="skip" href="#konten">Lewati ke konten utama</a>
+
+<header style="height:48px;display:flex;align-items:center;border-bottom:1px solid #e0e0e0;background:#fff;flex-shrink:0">
+<button onClick="{{ toggleNav }}" aria-label="Buka atau tutup menu" title="Buka atau tutup menu" style="width:48px;height:48px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#161616" stroke-width="1.6"/></svg></button>
+<div style="display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;height:48px">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:4px;background:linear-gradient(135deg,#0b3c8c,#4c8dff)"></span>
+<span style="font-size:14px;font-weight:600">Snupe</span><span style="font-size:14px;color:#525252">PT Bank Nusantara Digital</span>
+</div>
+<div style="flex:1"></div>
+<label for="cari" style="position:absolute;left:-999px">Cari</label>
+<input id="cari" placeholder="Cari project, finding, atau rule" style="width:280px;height:32px;border:0;border-bottom:1px solid #8d8d8d;background:#f4f4f4;padding:0 16px;font-size:14px;border-radius:4px 4px 0 0">
+<sc-for list="{{ headerIcons }}" as="h" hint-placeholder-count="4">
+<button aria-label="{{h.label}}" title="{{h.label}}" style="width:48px;height:48px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="{{h.d}}" stroke="#161616" stroke-width="1.5" fill="none"/></svg></button>
+</sc-for>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<nav aria-label="Navigasi utama" style="{{ navStyle }}">
+<ul style="list-style:none;margin:0;padding:8px 0">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="8">
+<li><a href="#" aria-current="{{n.current}}" title="{{n.label}}" style="{{n.style}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink:0"><path d="{{n.d}}" stroke="currentColor" stroke-width="1.4" fill="none"/></svg><sc-if value="{{ navOpen }}" hint-placeholder-val="{{ true }}"><span>{{n.label}}</span></sc-if></a></li>
+</sc-for>
+</ul>
+</nav>
+
+<main id="konten" style="flex:999 1 560px;min-width:0;padding:24px 32px 48px;box-sizing:border-box;max-width:1584px">
+<nav aria-label="Breadcrumb" style="font-size:12px;color:#525252;margin-bottom:8px"><a href="#">Beranda</a> / Dashboard</nav>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;justify-content:space-between">
+<div><h1 style="margin:0;font-size:28px;line-height:36px;font-weight:400">Dashboard keamanan</h1>
+<p style="margin:4px 0 0;font-size:14px;color:#525252">Data terakhir diperbarui 30 Nov 2026 22.41</p></div>
+<button style="height:48px;padding:0 16px;border:0;border-radius:4px;background:#0b3c8c;color:#fff;font-size:14px;display:flex;align-items:center;gap:32px;cursor:pointer">Jalankan scan <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="#fff"/></svg></button>
+</div>
+
+<section aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin:24px 0 8px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:8px"><label for="{{f.id}}" style="font-size:12px;color:#525252">{{f.label}}</label>
+<select id="{{f.id}}" style="height:40px;min-width:200px;border:0;border-bottom:1px solid #8d8d8d;background:#f4f4f4;border-radius:4px 4px 0 0;padding:0 16px;font-size:14px;color:#161616"><option>{{f.value}}</option></select></div>
+</sc-for>
+<button style="height:40px;padding:0 16px;border:1px solid #0b3c8c;border-radius:4px;background:#fff;color:#0b3c8c;font-size:14px;display:flex;align-items:center;gap:16px;cursor:pointer">Atur ulang filter <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3" stroke="#0b3c8c" stroke-width="1.4" fill="none"/></svg></button>
+</section>
+<p style="margin:0 0 24px;font-size:12px;color:#525252">Filter aktif: 30 hari terakhir, semua project, default branch</p>
+
+<section aria-label="Ringkasan" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+<div style="grid-column:span 2;background:#f4f4f4;border-radius:4px;padding:24px;min-height:144px;box-sizing:border-box">
+<h2 style="margin:0;font-size:14px;font-weight:600">Finding open critical dan high</h2>
+<div style="display:flex;align-items:baseline;gap:16px;margin-top:16px"><span style="font-size:54px;line-height:64px">37</span><span style="font-size:14px;color:#525252">9 critical, 28 high</span></div>
+<p style="margin:8px 0 0;font-size:14px;color:#525252">Naik 5 dari periode sebelumnya. <a href="#">Lihat finding</a></p>
+</div>
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="3">
+<div style="background:#f4f4f4;border-radius:4px;padding:24px;min-height:144px;box-sizing:border-box">
+<h2 style="margin:0;font-size:14px;font-weight:600">{{k.title}}</h2>
+<div style="font-size:32px;line-height:40px;margin-top:16px">{{k.value}}</div>
+<p style="margin:8px 0 0;font-size:14px;color:#525252">{{k.note}}</p>
+</div>
+</sc-for>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;margin-top:16px">
+<section aria-label="Finding open per severity" style="background:#f4f4f4;border-radius:4px;padding:24px">
+<h2 style="margin:0 0 24px;font-size:14px;font-weight:600">Finding open per severity</h2>
+<sc-for list="{{ sev }}" as="s" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:112px 1fr 48px;align-items:center;gap:16px;margin-bottom:16px;font-size:14px">
+<span style="display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{s.shape}}" fill="{{s.fill}}" stroke="{{s.stroke}}" stroke-width="1"/></svg>{{s.label}}</span>
+<span style="height:16px;background:#e0e0e0;border-radius:2px;display:block"><span style="{{s.bar}}"></span></span>
+<span style="text-align:right">{{s.count}}</span>
+</div>
+</sc-for>
+<a href="#" style="font-size:14px">Tampilkan sebagai tabel</a>
+</section>
+<section aria-label="Tren finding open" style="background:#f4f4f4;border-radius:4px;padding:24px">
+<h2 style="margin:0 0 8px;font-size:14px;font-weight:600">Finding open turun 18% dalam 12 minggu</h2>
+<p style="margin:0 0 16px;font-size:12px;color:#525252">Jumlah finding open per minggu, semua severity</p>
+<div style="display:grid;grid-template-columns:32px 1fr;gap:8px">
+<div style="display:flex;flex-direction:column;justify-content:space-between;height:160px;font-size:12px;color:#525252;text-align:right"><span>400</span><span>200</span><span>0</span></div>
+<div style="height:160px;display:flex;align-items:flex-end;gap:8px;border-bottom:1px solid #8d8d8d">
+<sc-for list="{{ trend }}" as="t" hint-placeholder-count="12"><span title="{{t.tip}}" style="{{t.style}}"></span></sc-for>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;margin:8px 0 0 40px;font-size:12px;color:#525252"><span>8 Sep</span><span>13 Okt</span><span>24 Nov</span></div>
+<a href="#" style="font-size:14px;display:inline-block;margin-top:16px">Tampilkan sebagai tabel</a>
+</section>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;margin-top:16px;align-items:start">
+<section aria-label="Finding terbaru" style="grid-column:span 2;background:#f4f4f4;border-radius:4px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 16px 24px">
+<h2 style="margin:0;font-size:14px;font-weight:600">Finding terbaru</h2>
+<div style="display:flex;gap:8px">
+<button style="height:32px;padding:0 16px;border:0;border-radius:4px;background:transparent;color:#0b3c8c;font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer">Ekspor <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 13h10" stroke="#0b3c8c" stroke-width="1.4" fill="none"/></svg></button>
+<a href="#" style="height:32px;padding:0 16px;border-radius:4px;font-size:14px;display:flex;align-items:center;gap:8px;text-decoration:none">Lihat semua <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="#0b3c8c" stroke-width="1.4" fill="none"/></svg></a>
+</div></div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:14px;min-width:760px">
+<thead><tr style="background:#e0e0e0;height:40px;text-align:left"><th style="padding:0 16px 0 24px;font-weight:600">Severity</th><th style="padding:0 16px;font-weight:600">Rule</th><th style="padding:0 16px;font-weight:600">Project</th><th style="padding:0 16px;font-weight:600">File</th><th style="padding:0 16px;font-weight:600">Status</th><th style="padding:0 16px;font-weight:600">Ditemukan</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<tr style="height:40px;border-top:1px solid #c6c6c6"><td style="padding:0 16px 0 24px"><span style="display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{r.shape}}" fill="{{r.fill}}" stroke="{{r.stroke}}" stroke-width="1"/></svg>{{r.sev}}</span></td><td style="padding:0 16px" class="mono">{{r.rule}}</td><td style="padding:0 16px">{{r.project}}</td><td style="padding:0 16px" class="mono">{{r.file}}</td><td style="padding:0 16px">{{r.status}}</td><td style="padding:0 16px;white-space:nowrap">{{r.date}}</td></tr>
+</sc-for>
+</tbody></table></div>
+<div style="display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 16px 0 24px;border-top:1px solid #c6c6c6;font-size:14px;color:#525252"><span>1-6 dari 1.284 finding</span>
+<span style="display:flex"><button aria-label="Halaman sebelumnya" title="Halaman sebelumnya" style="width:40px;height:40px;border:0;background:transparent;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="#161616" stroke-width="1.4" fill="none"/></svg></button><button aria-label="Halaman berikutnya" title="Halaman berikutnya" style="width:40px;height:40px;border:0;background:transparent;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="#161616" stroke-width="1.4" fill="none"/></svg></button></span></div>
+</section>
+
+<section aria-label="Scan terbaru" style="background:#f4f4f4;border-radius:4px;padding:24px">
+<h2 style="margin:0 0 16px;font-size:14px;font-weight:600">Scan terbaru</h2>
+<ul style="list-style:none;margin:0;padding:0">
+<sc-for list="{{ scans }}" as="c" hint-placeholder-count="5">
+<li style="padding:12px 0;border-top:1px solid #c6c6c6;font-size:14px">
+<div style="display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{c.d}}" fill="{{c.fill}}" stroke="{{c.stroke}}" stroke-width="1.4"/></svg><span style="font-weight:600">{{c.status}}</span><span style="color:#525252;margin-left:auto;font-size:12px">{{c.time}}</span></div>
+<div style="margin:4px 0 0 24px">{{c.project}} <span class="mono" style="color:#525252">{{c.ref}}</span></div>
+</li>
+</sc-for>
+</ul>
+<a href="#" style="font-size:14px">Lihat semua scan</a>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { navOpen: true }; }
+  renderVals() {
+    const open = this.state.navOpen;
+    const S = {
+      crit:{label:'Critical',shape:'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z',fill:'#da1e28',stroke:'#da1e28'},
+      high:{label:'High',shape:'M8 1.5l7 12.5H1z',fill:'#da1e28',stroke:'#da1e28'},
+      med:{label:'Medium',shape:'M8 1l7 7-7 7-7-7z',fill:'#f1c21b',stroke:'#8e6a00'},
+      low:{label:'Low',shape:'M2.5 2.5h11v11h-11z',fill:'#0043ce',stroke:'#0043ce'},
+      info:{label:'Info',shape:'M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2z',fill:'none',stroke:'#525252'}
+    };
+    const counts = { crit: 9, high: 28, med: 64, low: 112, info: 41 };
+    const sev = Object.keys(S).map((k) => ({ ...S[k], count: String(counts[k]), bar: 'display:block;height:16px;border-radius:2px;width:' + Math.round(counts[k] / 112 * 100) + '%;background:' + (S[k].fill === 'none' ? '#8d8d8d' : S[k].fill) + (k === 'med' ? ';box-shadow:none;outline:1px solid #8e6a00;outline-offset:-1px' : '') }));
+    const tv = [388, 372, 365, 359, 351, 347, 340, 333, 329, 322, 318, 318];
+    const wk = ['8 Sep','15 Sep','22 Sep','29 Sep','6 Okt','13 Okt','20 Okt','27 Okt','3 Nov','10 Nov','17 Nov','24 Nov'];
+    const trend = tv.map((v, i) => ({ tip: 'Minggu ' + wk[i] + ': ' + v + ' finding open', style: 'flex:1;background:#6929c4;border-radius:2px 2px 0 0;height:' + Math.round(v / 400 * 100) + '%' }));
+    const row = (k, rule, project, file, status, date) => ({ ...S[k], sev: S[k].label, rule, project, file, status, date });
+    const P = {
+      pass:{d:'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM5 8l2 2 4-4',fill:'#198038',stroke:'#fff',status:'Gate lolos'},
+      fail:{d:'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM5.5 5.5l5 5M10.5 5.5l-5 5',fill:'none',stroke:'#da1e28',status:'Gate gagal'},
+      run:{d:'M8 1.5a6.5 6.5 0 1 1-6.5 6.5',fill:'none',stroke:'#0043ce',status:'Sedang berjalan'},
+      part:{d:'M2 2h12v12H2zM2 14L14 2',fill:'none',stroke:'#8e6a00',status:'Selesai sebagian'}
+    };
+    const scan = (k, project, ref, time) => ({ ...P[k], project, ref, time });
+    const icon = (label, d) => ({ label, d });
+    const navItems = [
+      ['Dashboard','M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z'],
+      ['Project','M2 4h5l1 2h6v7H2z'],
+      ['Scan','M3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8zM8 5v3l2 2'],
+      ['Finding','M8 2l6 11H2zM8 6v3M8 11v.5'],
+      ['Rule pack','M3 2h10v12H3zM5 5h6M5 8h6M5 11h4'],
+      ['Policy','M8 1.5l5.5 2v4c0 3.5-2.5 6-5.5 7-3-1-5.5-3.5-5.5-7v-4z'],
+      ['Laporan','M4 2h6l3 3v9H4zM6 8h5M6 11h5'],
+      ['Pengaturan','M8 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8 1v2M8 13v2M1 8h2M13 8h2']
+    ];
+    const nav = navItems.map(([label, d], i) => ({ label, d, current: i === 0 ? 'page' : 'false',
+      style: 'display:flex;align-items:center;gap:16px;height:40px;padding:0 16px;font-size:14px;text-decoration:none;white-space:nowrap;color:' + (i === 0 ? '#0b3c8c;font-weight:600;background:#e5ecf8' : '#393939') }));
+    return {
+      navOpen: open,
+      toggleNav: () => this.setState({ navOpen: !open }),
+      navStyle: 'flex:0 0 ' + (open ? '256px' : '48px') + ';background:#f4f4f4;border-right:1px solid #e0e0e0;overflow:hidden;transition:flex-basis 110ms cubic-bezier(0.2,0,0.38,0.9)',
+      nav,
+      headerIcons: [
+        icon('Bantuan','M7.5 7.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M10 14v.5M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16z'),
+        icon('Notifikasi','M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13zM8.5 18h3'),
+        icon('Akun','M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3.5 18a6.5 6.5 0 0 1 13 0'),
+        icon('Pilih aplikasi','M3 3h4v4H3zM8 3h4v4H8zM13 3h4v4h-4zM3 8h4v4H3zM8 8h4v4H8zM13 8h4v4h-4zM3 13h4v4H3zM8 13h4v4H8zM13 13h4v4h-4z')
+      ],
+      filters: [
+        { id:'periode', label:'Periode', value:'30 hari terakhir' },
+        { id:'project', label:'Project', value:'Semua project (134)' },
+        { id:'branch', label:'Branch', value:'Default branch' }
+      ],
+      kpis: [
+        { title:'Gate gagal', value:'4', note:'dari 212 merge request, 7 hari terakhir' },
+        { title:'Median waktu fix high', value:'6,2 hari', note:'Target SLA 30 hari' },
+        { title:'Project ter-scan', value:'128 / 134', note:'6 project belum di-scan 7 hari' }
+      ],
+      sev, trend,
+      rows: [
+        row('crit','java.sqli.jdbc-string-concat','core-banking-api','src/main/java/id/bnd/account/AccountDao.java:142','Open','30 Nov 2026 21.12'),
+        row('high','javascript.xss.react-dangerously-set-html','mobile-web-portal','src/pages/promo/Detail.tsx:58','Confirmed','30 Nov 2026 19.47'),
+        row('high','secret.aws-access-key','payment-gateway','deploy/staging/values.yaml:21','Open','30 Nov 2026 16.03'),
+        row('med','python.crypto.weak-hash-md5','fraud-scoring','scoring/features/hash_util.py:17','Open','29 Nov 2026 23.40'),
+        row('med','go.tls.insecure-skip-verify','kyc-service','internal/client/dukcapil.go:88','Triage','29 Nov 2026 14.22'),
+        row('low','java.log.sensitive-data','loan-origination','src/main/java/id/bnd/loan/ScoreLogger.java:31','Accepted risk','28 Nov 2026 10.05')
+      ],
+      scans: [
+        scan('run','core-banking-api','MR !482','22.38'),
+        scan('fail','payment-gateway','MR !117','21.55'),
+        scan('pass','mobile-web-portal','main @ 9f3c1a2','21.20'),
+        scan('part','loan-origination','main @ 4b8e0d7','20.46'),
+        scan('pass','kyc-service','MR !63','19.31')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
