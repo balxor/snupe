@@ -28,25 +28,28 @@ The user sees the current security posture of all projects in one tenant and dec
 | Scan terbaru list | 4 | 8 | 16 | 5 | 5 | narrow |
 
 ## Region map (priority order, F pattern, UI-43)
-1. KPI primary: open critical and high findings. Largest number (54 px), top-left.
-2. KPI secondary: failed gates (7 days), median time to fix high, scanned projects.
-3. Severity distribution and 12-week trend of open findings.
-4. Latest findings table.
-5. Latest scans list.
+1. Page header: title, project count and freshness; right side: period segmented control (7, 30, 90 hari), project selector, primary action "Jalankan scan".
+2. Status notification: new critical findings since yesterday, with "Tinjau sekarang".
+3. KPI primary: open critical and high findings, 54 px number, delta with direction icon and text, sparkline.
+4. KPI secondary: failed gates, time to fix high (each with sparkline), scan coverage with progress bar.
+5. Severity posture (stacked bar plus selectable legend) and 12-week trend (line and area, hover tooltip).
+6. Latest findings table, filtered by the selected severity.
+7. Latest scans list, running scan with progress.
 
 ## Components
 
 | Region | Carbon component | Size / variant | Notes |
 |--------|------------------|----------------|-------|
-| Header | UI shell header | 48 px | Menu button, product mark (gradient allowed, UI-14), search, help, notifications, account, app switcher; icon-only buttons have tooltips |
-| Side nav | UI shell side nav | 256 px, rail 48 px | 8 items with icons; active item by background `$layer-selected` and weight 600, no accent stripe |
-| Primary action | Button primary | lg (48 px) | "Jalankan scan", icon right of label; opens the scan dialog (transactional modal) |
-| Filters | Dropdown | md (40 px) | Periode, Project, Branch; "Atur ulang filter" tertiary button; applied filters shown in one line below |
-| KPI tiles | Tile | `$layer-01` | No shadow, radius 4 px |
-| Severity chart | Simple bar (horizontal) | n/a | Status tokens and shapes from UI-41; "Tampilkan sebagai tabel" link |
-| Trend chart | Simple bar | n/a | Categorical color 1 (`#6929c4`), axis from 0, insight in title, data table link |
-| Finding terbaru | DataTable | md rows (40 px), toolbar 48 px | Columns: Severity, Rule (mono), Project, File (mono), Status, Ditemukan; actions Ekspor and Lihat semua; pagination |
-| Scan terbaru | Structured list | n/a | Status icon per state: lolos, gagal, sedang berjalan, selesai sebagian |
+| Header | UI shell header | 48 px, `$border-subtle` bottom | Menu button, product mark (gradient allowed, UI-14), search field, help, notifications, account, app switcher; icon-only buttons have tooltips |
+| Side nav | UI shell side nav | 248 px, rail 56 px | Two groups (Keamanan, Konfigurasi) with item counts; active item by `$layer-selected` background and weight 600, no accent stripe |
+| Period | Content switcher | md (40 px) | 7, 30, 90 hari; changes KPI values and sparklines |
+| Primary action | Button primary | md (40 px) | "Jalankan scan", icon right of label; opens the scan dialog (transactional modal) |
+| Status notification | Inline notification (low contrast) | n/a | Status icon plus text on `$layer-01`; no colored side bar |
+| KPI tiles | Tile | `$layer-01` on `$background` (Gray 10 base) | No shadow, radius 4 px; sparkline 2 px line, no fill, no gradient |
+| Severity posture | Stacked bar plus legend buttons | 12 px bar, 40 px legend rows | Legend rows are toggle buttons (`aria-pressed`) that filter the findings table; unselected segments fade to 25% |
+| Trend chart | Line chart with area | 200 px | Categorical color 1 (`#6929c4`), area at 12% opacity (solid, no gradient), axis from 0, hover tooltip and point marker, data table link |
+| Finding terbaru | DataTable | 56 px rows (two-line cell), toolbar 48 px | Columns: Severity, Rule dan lokasi (mono, two lines), Project, Status, Ditemukan (relative time, absolute in tooltip); actions Hapus filter, Ekspor, Lihat semua; pagination |
+| Scan terbaru | Structured list | n/a | Status icon per state; running scan shows progress bar and current analyzer |
 
 ## Tokens
 Theme `snupe-light`. Background `$background`; regions on `$layer-01`; table header `$layer-accent-01`; borders `$border-subtle-01`. Interactive and focus use the brand dark blue (value from T-1.5.00, mockup uses `#0b3c8c`). Spacing between regions `$spacing-05` (16 px); page padding `$spacing-06` top, `$spacing-07` sides.
@@ -62,7 +65,9 @@ Theme `snupe-light`. Background `$background`; regions on `$layer-01`; table hea
 | Partial data | Warning notification: "<n> analyzer gagal pada scan terakhir" with link to scan detail |
 
 ## Interactions
-- Filters apply to all regions; applied filters stay visible.
+- Period and project apply to all regions; the selected period stays visible in the content switcher.
+- Selecting a severity in the posture legend filters the findings table; "Hapus filter" clears it.
+- Hovering the trend chart shows the week and value; the same data is available as a table.
 - KPI primary "Lihat finding" opens the Finding list filtered to critical and high, state open.
 - Chart bars and table rows drill down to the Finding list or finding detail.
 - "Jalankan scan" opens a transactional modal to pick project and branch (UI-37).
