@@ -31,3 +31,6 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Open: Opengrep download and checksum not tested (GitHub Releases blocked in this workspace); scripts/tool-checksums.txt has no Opengrep entry yet. First `make bootstrap` on a machine with GitHub access prints the checksum to verify and add.
 - Blocked by: none
 - Notes for next agent: contract test found and fixed unquoted comma values in specs/events/asyncapi.yaml (separate commit). Full bootstrap takes about 13 minutes on 2 cores because trivy is compiled from source.
+
+### 2026-12-14 T-1.1.01 done
+- Reviewed and accepted by owner.
