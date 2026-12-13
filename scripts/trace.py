@@ -28,6 +28,7 @@ MATRIX = Path("docs/traceability.md")
 SCAN_GLOBS = ["*.md", "docs/**/*.md", "adr/*.md", "tasks/**/*.md", "specs/**/*.md",
               ".agents/skills/**/SKILL.md", ".github/*.md"]
 EXCLUDE = {MATRIX.as_posix(), "CHANGELOG.md", "progress/log.md"}
+NO_PROPAGATE = {"tasks/backlog.md"}  # status index: its edits do not affect referencing docs
 INFORMATIVE = ("docs/10-ui/research/",)  # references IDs; defines only its own gap IDs (G-)
 
 ID_RE = re.compile(
@@ -123,6 +124,8 @@ class Graph:
         reasons: dict[str, set[str]] = defaultdict(set)
         changed_set = set(changed)
         for f in changed:
+            if f in NO_PROPAGATE:
+                continue
             ids = changed_ids.get(f)
             if ids is None:  # no diff info: every ID the file defines
                 ids = {i for i in self.defs if self.home(i) == f}
