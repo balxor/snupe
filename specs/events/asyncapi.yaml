@@ -34,18 +34,18 @@ channels:
     parameters: {tenant: {$ref: '#/components/parameters/tenant'}}
     messages: {FixRequested: {$ref: '#/components/messages/FixRequested'}}
 operations:
-  publishScanRequested: {action: send, channel: {$ref: '#/channels/scanRequested'}, summary: webhook-receiver, platform-api}
-  consumeScanRequested: {action: receive, channel: {$ref: '#/channels/scanRequested'}, summary: scan-orchestrator}
-  publishAnalyzerJob: {action: send, channel: {$ref: '#/channels/analyzerJob'}, summary: scan-orchestrator}
-  consumeAnalyzerJob: {action: receive, channel: {$ref: '#/channels/analyzerJob'}, summary: runner, customer agent}
-  publishSarifUploaded: {action: send, channel: {$ref: '#/channels/sarifUploaded'}, summary: runner, platform-api}
-  consumeSarifUploaded: {action: receive, channel: {$ref: '#/channels/sarifUploaded'}, summary: findings-ingestor}
-  publishFindingsUpdated: {action: send, channel: {$ref: '#/channels/findingsUpdated'}, summary: findings-ingestor}
-  consumeFindingsUpdated: {action: receive, channel: {$ref: '#/channels/findingsUpdated'}, summary: policy-engine, triage-worker}
-  publishScanCompleted: {action: send, channel: {$ref: '#/channels/scanCompleted'}, summary: scan-orchestrator}
-  consumeScanCompleted: {action: receive, channel: {$ref: '#/channels/scanCompleted'}, summary: scm-notifier, report-service}
-  publishFixRequested: {action: send, channel: {$ref: '#/channels/fixRequested'}, summary: platform-api}
-  consumeFixRequested: {action: receive, channel: {$ref: '#/channels/fixRequested'}, summary: autofix-worker}
+  publishScanRequested: {action: send, channel: {$ref: '#/channels/scanRequested'}, summary: 'webhook-receiver, platform-api'}
+  consumeScanRequested: {action: receive, channel: {$ref: '#/channels/scanRequested'}, summary: 'scan-orchestrator'}
+  publishAnalyzerJob: {action: send, channel: {$ref: '#/channels/analyzerJob'}, summary: 'scan-orchestrator'}
+  consumeAnalyzerJob: {action: receive, channel: {$ref: '#/channels/analyzerJob'}, summary: 'runner, customer agent'}
+  publishSarifUploaded: {action: send, channel: {$ref: '#/channels/sarifUploaded'}, summary: 'runner, platform-api'}
+  consumeSarifUploaded: {action: receive, channel: {$ref: '#/channels/sarifUploaded'}, summary: 'findings-ingestor'}
+  publishFindingsUpdated: {action: send, channel: {$ref: '#/channels/findingsUpdated'}, summary: 'findings-ingestor'}
+  consumeFindingsUpdated: {action: receive, channel: {$ref: '#/channels/findingsUpdated'}, summary: 'policy-engine, triage-worker'}
+  publishScanCompleted: {action: send, channel: {$ref: '#/channels/scanCompleted'}, summary: 'scan-orchestrator'}
+  consumeScanCompleted: {action: receive, channel: {$ref: '#/channels/scanCompleted'}, summary: 'scm-notifier, report-service'}
+  publishFixRequested: {action: send, channel: {$ref: '#/channels/fixRequested'}, summary: 'platform-api'}
+  consumeFixRequested: {action: receive, channel: {$ref: '#/channels/fixRequested'}, summary: 'autofix-worker'}
 components:
   parameters:
     tenant:
