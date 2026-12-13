@@ -15,7 +15,7 @@ TRIVY_VERSION     ?= 0.58.1
 SERVICES := $(notdir $(wildcard services/*))
 WORKERS  := $(notdir $(wildcard workers/*))
 
-.PHONY: help agent-setup agent-check bootstrap lint test contract-test integration-test dev-up dev-down \
+.PHONY: help agent-setup agent-check trace-matrix trace-check trace-impact bootstrap lint test contract-test integration-test dev-up dev-down \
         scan-self rules-test task-verify migrate generate
 
 help: ## List targets
@@ -36,6 +36,7 @@ lint: ## Lint Go, Python, TypeScript, YAML, specs
 	npx --yes @redocly/cli lint specs/api/openapi.yaml
 	npx --yes @asyncapi/cli validate specs/events/asyncapi.yaml
 	yamllint -s .
+	python3 scripts/trace.py check
 
 test: ## Unit tests. SERVICE=<name> for one service
 ifdef SERVICE
@@ -66,6 +67,16 @@ scan-self: ## Scan this repo with Opengrep, Gitleaks, Trivy
 	./bin/opengrep scan --config rules/ --error --sarif -o .out/opengrep.sarif .
 	./bin/gitleaks detect --no-banner --redact -r .out/gitleaks.sarif -f sarif
 	./bin/trivy fs --scanners vuln,secret,misconfig,license --exit-code 1 .
+
+trace-matrix: ## Regenerate docs/traceability.md
+	python3 scripts/trace.py matrix
+
+trace-check: ## Check IDs, duplicates and matrix freshness
+	python3 scripts/trace.py check
+
+trace-impact: ## List documents affected by FILES="a.md b.md"
+	@test -n "$(FILES)" || (echo "FILES required"; exit 2)
+	python3 scripts/trace.py impact $(FILES)
 
 generate: ## Generate code from specs (oapi-codegen, sqlc)
 	./scripts/generate.sh

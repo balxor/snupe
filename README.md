@@ -38,6 +38,7 @@ All components run inside the operator's infrastructure. Source code, findings a
 | [tasks](tasks) | Backlog and task files |
 | [skills](skills) | Agent procedures (`SKILL.md`) |
 | [progress](progress) | Progress log |
+| [docs/traceability.md](docs/traceability.md) | Generated traceability matrix (IDs, where defined, where referenced) |
 | [adr](adr) | Architecture Decision Records |
 | [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Proprietary licence (internal DTrust) and third-party licence policy |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per release ([release policy](docs/06-operations/release-policy.md)) |

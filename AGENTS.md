@@ -52,6 +52,8 @@ If a step fails three times, stop, write the failure in `progress/log.md` with s
 | Self scan (Opengrep, Gitleaks, Trivy) | `make scan-self` |
 | Verify one task | `make task-verify ID=<task-id>` |
 | Generate code from specs | `make generate` |
+| Documents affected by a change | `make trace-impact FILES="a.md b.md"` |
+| Regenerate and check traceability | `make trace-matrix && make trace-check` |
 
 Until T-1.1.01 is done, `make bootstrap` and the scripts it calls do not exist yet. T-1.1.01 creates them; it is verified with the commands in its own `Verify` block only.
 | Rule tests | `make rules-test` |
@@ -86,6 +88,7 @@ These come from `docs/09-agents/guardrails.md`. Breaking any of them fails revie
 - Do not commit secrets, tokens, `.env` files or customer data.
 - Do not change files outside the task's `Allowed paths`.
 - UI work follows `docs/10-ui/standard.md`; every UI PR includes `docs/10-ui/checklist.md` filled in. Deviations from Carbon need an ADR (ADR-0007).
+- Every document change follows `.agents/skills/doc-change/SKILL.md`: affected documents are updated in the same commit or acknowledged with `Trace-Reviewed: <path>`.
 - Do not change `specs/` without following `.agents/skills/contract-change/SKILL.md`.
 
 ## 7. Skills
@@ -100,6 +103,7 @@ Procedures for recurring work live in `.agents/skills/<name>/SKILL.md`. If your 
 | Changing OpenAPI, AsyncAPI or JSON schema | `.agents/skills/contract-change/SKILL.md` |
 | Database migration | `.agents/skills/db-migration/SKILL.md` |
 | Changing an LLM prompt or model (Phase 2) | `.agents/skills/llm-prompt-change/SKILL.md` |
+| Changing any document (docs, ADR, task, spec, skill) | `.agents/skills/doc-change/SKILL.md` |
 | Adding or upgrading a DeepSeek Harness plugin | `.agents/skills/add-dsh-plugin/SKILL.md` |
 
 ## 8. Tools

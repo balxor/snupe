@@ -1,0 +1,32 @@
+name: trace
+
+on:
+  pull_request:
+    paths: ["**/*.md"]
+  push:
+    branches: [main]
+    paths: ["**/*.md"]
+
+permissions:
+  contents: read
+
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4  # pin to a commit SHA in T-1.1.05
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5  # pin to a commit SHA in T-1.1.05
+        with:
+          python-version: "3.12"
+      - name: IDs, duplicates and matrix
+        run: python3 scripts/trace.py check
+      - name: Affected documents updated or reviewed
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="origin/${{ github.base_ref }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          python3 scripts/trace.py ci --base "$BASE"
