@@ -14,6 +14,8 @@ Primary setup: DeepSeek Harness Desktop on Windows 11, repository on the Windows
 | Python 3.12 | `winget install Python.Python.3.12` | Phase 2 workers |
 | Docker Desktop (WSL 2 backend) | `winget install Docker.DockerDesktop` | `make dev-up`, testcontainers |
 
+`make bootstrap` builds Go tools with `go install`. `sqlc` needs a C compiler (CGO): install one (for example `winget install BrechtSanders.WinLibs.POSIX.UCRT`) or run `make bootstrap BOOTSTRAP_SKIP=sqlc` until a service needs it.
+
 After installing, make sure `C:\Program Files\Git\bin` is on `PATH` before `C:\Windows\System32`, so `bash` resolves to Git Bash and not to the WSL launcher. Check with `where bash` in PowerShell; the first line must be the Git path.
 
 ## Clone

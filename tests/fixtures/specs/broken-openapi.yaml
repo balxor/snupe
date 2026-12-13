@@ -1,0 +1,13 @@
+openapi: 3.1.0
+info:
+  version: 0.0.1
+paths:
+  /projects:
+    get:
+      responses:
+        '200':
+          description: Missing title in info and an unresolved reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DoesNotExist'

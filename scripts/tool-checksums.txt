@@ -1,0 +1,6 @@
+# Pinned SHA-256 checksums for release binaries that are not installed through
+# a package manager with its own integrity check.
+# Format: <tool> <version> <asset> <sha256>
+# Add a line only after checking the value against the publisher's release page.
+# [VERIFY] Opengrep v1.30.0 asset names and checksums: fill on the first bootstrap
+# on a machine with GitHub access (bootstrap prints the computed value).

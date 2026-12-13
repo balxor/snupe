@@ -6,7 +6,7 @@ Every tool or MCP server an agent may use. Licences and maintenance status must 
 
 | Tool | Purpose | Licence | Pinned in |
 |------|---------|---------|-----------|
-| Go toolchain | Build, test | BSD-3-Clause | `Makefile` `GO_VERSION` |
+| Go toolchain | Build, test, `go install` of Go tools | BSD-3-Clause | `Makefile` `GO_MIN_VERSION` |
 | golangci-lint | Go lint | GPL-3.0 (dev tool only, not shipped) | `GOLANGCI_VERSION` |
 | ruff | Python lint and format | MIT | `workers/*/pyproject.toml` |
 | pytest, mypy | Python test and types | MIT | same |

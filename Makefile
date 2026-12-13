@@ -5,12 +5,22 @@
 SHELL := bash
 .SHELLFLAGS := -euo pipefail -c
 
-GO_VERSION        ?= 1.23
-GOLANGCI_VERSION  ?= v1.62.2
-OPENGREP_VERSION  ?= 1.30.0
-GITLEAKS_VERSION  ?= 8.21.2
-TRIVY_VERSION     ?= 0.58.1
-# [VERIFY] pin to latest stable versions at bootstrap time
+# Tool versions. Go tools are installed with `go install` (verified by the Go
+# checksum database); Opengrep is a release binary verified against
+# scripts/tool-checksums.txt. Update versions here only.
+GO_MIN_VERSION        ?= 1.24
+GOLANGCI_VERSION      ?= v2.16.0
+GITLEAKS_VERSION      ?= v8.30.1
+TRIVY_VERSION         ?= v0.77.0
+GOOSE_VERSION         ?= v3.30.2
+SQLC_VERSION          ?= v1.31.1
+OAPI_CODEGEN_VERSION  ?= v2.9.0
+OPENGREP_VERSION      ?= v1.30.0
+REDOCLY_VERSION       ?= 2.91.0
+ASYNCAPI_VERSION      ?= 6.3.1
+AJV_CLI_VERSION       ?= 5.0.0
+export GO_MIN_VERSION GOLANGCI_VERSION GITLEAKS_VERSION TRIVY_VERSION GOOSE_VERSION \
+       SQLC_VERSION OAPI_CODEGEN_VERSION OPENGREP_VERSION REDOCLY_VERSION ASYNCAPI_VERSION AJV_CLI_VERSION
 
 SERVICES := $(notdir $(wildcard services/*))
 WORKERS  := $(notdir $(wildcard workers/*))
@@ -31,11 +41,11 @@ bootstrap: ## Install pinned toolchain into ./bin
 	./scripts/bootstrap.sh
 
 lint: ## Lint Go, Python, TypeScript, YAML, specs
-	./bin/golangci-lint run ./services/...
-	ruff check workers/
-	npx --yes @redocly/cli lint specs/api/openapi.yaml
-	npx --yes @asyncapi/cli validate specs/events/asyncapi.yaml
-	yamllint -s .
+	@for s in $(SERVICES); do (cd services/$$s && ../../bin/golangci-lint run ./...); done
+	@if [ -n "$(WORKERS)" ]; then ruff check workers/; fi
+	./scripts/contract-test.sh
+	./scripts/check-mcp-sync.sh
+	@if command -v yamllint >/dev/null; then yamllint -s .; else echo "yamllint not installed, skipped"; fi
 	python3 scripts/trace.py check
 
 test: ## Unit tests. SERVICE=<name> for one service
@@ -64,7 +74,8 @@ migrate: ## Apply DB migrations to local stack
 	./bin/goose -dir specs/db/migrations postgres "$${DATABASE_URL}" up
 
 scan-self: ## Scan this repo with Opengrep, Gitleaks, Trivy
-	./bin/opengrep scan --config rules/ --error --sarif -o .out/opengrep.sarif .
+	@mkdir -p .out
+	@if ls rules/opengrep rules/internal 2>/dev/null | grep -q yaml; then ./bin/opengrep scan --config rules/ --error --sarif -o .out/opengrep.sarif .; else echo "no Opengrep rules yet, skipped"; fi
 	./bin/gitleaks detect --no-banner --redact -r .out/gitleaks.sarif -f sarif
 	./bin/trivy fs --scanners vuln,secret,misconfig,license --exit-code 1 .
 
@@ -82,7 +93,7 @@ generate: ## Generate code from specs (oapi-codegen, sqlc)
 	./scripts/generate.sh
 
 rules-test: ## Run Opengrep rule tests
-	./bin/opengrep test rules/
+	@if ls rules/opengrep rules/internal 2>/dev/null | grep -q yaml; then ./bin/opengrep test rules/; else echo "no rules yet"; fi
 
 task-verify: ## Verify a task: ID=T-x.y.zz
 	@test -n "$(ID)" || (echo "ID required"; exit 2)
