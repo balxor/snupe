@@ -59,6 +59,12 @@ The full record (including output) is the `llm_call` row in PostgreSQL ([data-mo
 
 ## LLM evaluation harness (Phase 2)
 
+Evaluation method (ADR-0010):
+
+- Differential grading where a fix exists: a case passes when the fixed and unfixed revisions behave differently on the model's input or patch. Used for autofix validation and logic review.
+- Memorization probe: each model is asked about public cases without source; results are reported for recalled and not-recalled cases separately, and gates use the not-recalled subset.
+- Informed and blind results are reported separately where the task allows hints.
+
 - Evaluation set: analyst-labelled findings, frozen per quarter, split by language.
 - Runs on every change of model, prompt version or context builder.
 - Reports precision, recall and F1 per verdict class, calibration error, autofix pass rate, injection suite result.

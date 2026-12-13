@@ -14,6 +14,7 @@ Detection types:
 | Secret | AWS access key in source | Gitleaks |
 | Vulnerable dependency | `log4j-core 2.14.1` | Trivy |
 | Misconfiguration (IaC) | Kubernetes pod with `privileged: true` | Trivy config |
+| Logic bug | Approval flow lets a user approve their own request | Not covered in Phase 1; see logic review (Phase 3) |
 
 ## Deliverables
 

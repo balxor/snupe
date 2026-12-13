@@ -28,6 +28,10 @@ Published results support this order. In the IRIS study (CodeQL plus LLM-inferre
 
 Model serving: [llm-serving.md](llm-serving.md). Threats specific to LLM use: [llm-security.md](llm-security.md).
 
+## Out of scope: logic bugs
+
+Logic bugs (authorization, business rules, validation, state transitions) are handled by a separate capability, logic review, planned as Phase 3 and gated by model evaluation. See [logic-review.md](logic-review.md) and ADR-0010.
+
 ## Exit criteria
 
 | ID | Criterion |

@@ -28,6 +28,17 @@ Phase 1 exit: criteria EC1-01 to EC1-06 in [overview.md](../02-phase-1-rules-eng
 | M2.6 Spec inference | Candidate extraction, LLM labelling, review flow | 5 weeks | M2.3 |
 | M2.7 LLM security | Injection suite, output sanitisation, isolation tests | 3 weeks (parallel) | M2.4 |
 
+## Phase 3 (gated)
+
+| Milestone | Content | Duration | Depends on |
+|-----------|---------|----------|------------|
+| M3.1 Logic benchmark | 30+ patched logic bugs, differential runner, memorization probe | 4 weeks | M2.1 |
+| M3.2 Model evaluation | Evaluate self-hostable models; go or no-go per mode (EC3-01, EC3-02) | 2 weeks | M3.1, M2.2 |
+| M3.3 Logic review agent | Agent tools in sandbox, replay validator, finding contract, analyst invariants | 6 weeks | M3.2 go, M2.5 |
+| M3.4 Pilot | Pilot tenants, analyst precision (EC3-03, EC3-04) | 4 weeks | M3.3 |
+
+If M3.2 is no-go, M3.3 and M3.4 do not start; the result is recorded and re-evaluated when new models are available. See [logic-review.md](../03-phase-2-llm-features/logic-review.md).
+
 Phase 2 exit: criteria EC2-01 to EC2-06 in [overview.md](../03-phase-2-llm-features/overview.md).
 
 ```mermaid
