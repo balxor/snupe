@@ -71,3 +71,6 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Agent: Claude (cloud workspace)
 - Done: full rerun from a clean stack, all AC pass. Probes found three gaps not covered by AC: (1) tenant NATS accounts exported `t.<tenant>.>` to PLATFORM, so a tenant client could inject forged `sarif.uploaded`, `analyzer.job` and `dlq` messages; (2) `snupe_app` could insert platform roles at tenant scope; (3) `snupe_app` could update `tenant.deployment_class`. Fix (1): tenant accounts export nothing, and `natsx.Consume` validates schema and tenant before the handler (invalid messages go to the DLQ at once). Fixes (2) and (3): migration 20261215000200 adds CHECK `role_assignment_role_scope_check` and limits `snupe_app` UPDATE on `tenant` to `name`, `soc_access_enabled`; tests TestRoleScopeConstraint, TestTenantColumnUpdates.
 - Notes for next agent: the scaffold test check for "no integration tests" now runs in an empty tree.
+
+### 2026-12-15 T-1.1.02, T-1.1.03, T-1.1.04, T-1.1.08 done
+- Reviewed and accepted by owner after the review fixes. Open: run `make dev-up && make dev-check` once with the default image `pgvector/pgvector:0.8.1-pg16` (Docker Hub was rate-limited in the workspace); CI in T-1.1.05 covers it.
