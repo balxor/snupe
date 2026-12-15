@@ -5,6 +5,7 @@ cat <<'EOF'
 export SNUPE_DATABASE_URL="postgres://snupe_app:snupe_app@127.0.0.1:5432/snupe?sslmode=disable"
 export SNUPE_TEST_DATABASE_URL="$SNUPE_DATABASE_URL"
 export DATABASE_URL="postgres://snupe_owner:snupe_owner@127.0.0.1:5432/snupe?sslmode=disable"
+export SNUPE_TEST_ADMIN_URL="postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable"
 export SNUPE_AGENT_DATABASE_URL="postgres://agent_ro:agent_ro@127.0.0.1:5432/snupe?sslmode=disable"
 export SNUPE_NATS_URL="nats://platform:platform@127.0.0.1:4222"
 # Dev tenants (deploy/local/nats/nats.conf):

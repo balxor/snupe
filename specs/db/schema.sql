@@ -154,6 +154,37 @@ CREATE TABLE role_assignment (
     UNIQUE (tenant_id, principal_type, principal_id, role, scope)
 );
 
+-- Monthly partitions for finding_event and audit_log. Creates the partitions
+-- from the current month to months_ahead months later, if missing. Partitions
+-- are reachable only through the parent table: direct privileges are revoked
+-- and RLS is forced with no policy. Run monthly (CronJob) by snupe_owner.
+CREATE FUNCTION snupe_ensure_partitions(parent regclass, months_ahead int) RETURNS int
+LANGUAGE plpgsql AS $$
+DECLARE
+  start date := date_trunc('month', now())::date;
+  lo date;
+  part text;
+  r text;
+  created int := 0;
+BEGIN
+  FOR i IN 0..months_ahead LOOP
+    lo := (start + make_interval(months => i))::date;
+    part := format('%s_p%s', parent::text, to_char(lo, 'YYYYMM'));
+    CONTINUE WHEN to_regclass(part) IS NOT NULL;
+    EXECUTE format('CREATE TABLE %I PARTITION OF %s FOR VALUES FROM (%L) TO (%L)',
+                   part, parent, lo, (lo + make_interval(months => 1))::date);
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', part);
+    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', part);
+    EXECUTE format('REVOKE ALL ON %I FROM PUBLIC', part);
+    FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('snupe_app', 'agent_ro') LOOP
+      EXECUTE format('REVOKE ALL ON %I FROM %I', part, r);
+    END LOOP;
+    created := created + 1;
+  END LOOP;
+  RETURN created;
+END $$;
+REVOKE EXECUTE ON FUNCTION snupe_ensure_partitions(regclass, int) FROM PUBLIC;
+
 -- Row-Level Security
 DO $$
 DECLARE t text;

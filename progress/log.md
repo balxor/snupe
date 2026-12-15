@@ -58,3 +58,11 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Open: (resolved same day: `scan.completed` moved to Interest stream `SCAN_EVENTS`, owner chose option 1). Production operator/JWT accounts are not in this task. LLM stream waits for Phase 2.
 - Blocked by: none
 - Notes for next agent: `pkg/natsx/asyncapi.yaml` is a copy of `specs/events/asyncapi.yaml` (embedded); TestSchemaCopyInSync fails when they differ. Versions pinned for Go 1.24: nats.go v1.45.0, nats-server v2.11.8 (tests only), jsonschema v6.0.2.
+
+### 2026-12-15 T-1.1.04 review
+- Agent: Claude (cloud workspace, Linux amd64)
+- Branch / PR: pushed to main (no PR, by owner decision)
+- Done: `specs/db/migrations/20261215000000_baseline.sql` (up and down); `snupe_ensure_partitions` added to schema.sql and migration (current month + 12 for finding_event and audit_log; partitions locked to parent access). Module `tests/isolation` with 8 tests on scratch databases: pg_dump comparison with schema.sql (AC1), down/up (AC2), no tenant sees nothing (AC3), tenant isolation and RLS insert violation (AC4), append-only finding_event and audit_log (AC5), SOC tenant list, partition count, direct partition access denied. Mutation checks: schema drift and a missing RLS table both make tests fail.
+- Open: `tenant` and `audit_log` have no RLS in schema.sql, so `snupe_app` can read every tenant name and every audit row. Needs an owner decision. Monthly partition job (CronJob) belongs to the Helm work.
+- Blocked by: none
+- Notes for next agent: tests need SNUPE_TEST_ADMIN_URL (superuser, from scripts/dev-env.sh), bin/goose and pg_dump 16. FORCE RLS applies to snupe_owner too: seed data with app.tenant_id set.

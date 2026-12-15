@@ -5,6 +5,7 @@ All notable changes to Snupe are documented here. Format: [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Baseline database migration with monthly partitions (`snupe_ensure_partitions`) and Row-Level Security isolation tests.
 - NATS JetStream streams (`deploy/nats/streams.yaml`), per-tenant accounts in the local stack, and Go package `pkg/natsx` (subject builder, schema-validated publish, consumer with dead-letter queue).
 - Local development stack (`make dev-up`, `make dev-check`, `make dev-down`): PostgreSQL 16 with pgvector, NATS JetStream, OpenBao dev mode, optional S3 profile with SeaweedFS.
 - Shared Go module `pkg/platform`: config, JSON logging, tracing, metrics, tenant transactions.

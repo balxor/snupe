@@ -95,6 +95,8 @@ CREATE POLICY tenant_isolation ON finding
     USING (tenant_id = current_setting('app.tenant_id')::uuid);
 ```
 
+`finding_event` and `audit_log` are partitioned by month. `snupe_ensure_partitions(parent, months_ahead)` creates missing partitions (the baseline migration creates the current month plus 12); a monthly job runs it as `snupe_owner`. Partitions have no direct privileges for `snupe_app` or `agent_ro`, so they are read only through the parent table and its RLS policy.
+
 Services set `app.tenant_id` per transaction from the authenticated token. Connections without the setting return zero rows.
 
 For `soc_analyst` sessions the API sets `app.soc_tenants` (comma-separated tenant IDs: the analyst's list intersected with tenants where `soc_access_enabled` is true). The policy also allows rows in that list (ADR-0011).

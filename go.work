@@ -4,4 +4,5 @@ use (
 	./pkg/natsx
 	./pkg/platform
 	./tests/integration
+	./tests/isolation
 )
