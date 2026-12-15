@@ -34,3 +34,11 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 
 ### 2026-12-14 T-1.1.01 done
 - Reviewed and accepted by owner.
+
+### 2026-12-15 T-1.1.08 review
+- Agent: Claude (cloud workspace, Linux amd64)
+- Branch / PR: pushed to main (no PR, by owner decision)
+- Done: module `pkg/platform` (added to go.work) with packages platform (slog JSON logger), config, tenant, db, telemetry, metrics. AC1 to AC5 covered by tests; `go test -race -cover` total 96.9% (db 85%, run against PostgreSQL 16). AC3 test fails when the setting is made session-level (checked by mutation). golangci-lint: 0 issues.
+- Open: `make dev-up` does not exist yet (T-1.1.02); the db tests need `SNUPE_TEST_DATABASE_URL`, which the local stack should export.
+- Blocked by: none
+- Notes for next agent: dependencies pinned to Go 1.24-compatible releases (otel v1.37.0, pgx v5.7.5, client_golang v1.22.0); latest releases need Go 1.26. `soc_analyst` sessions (`app.soc_tenants`, ADR-0011) are not in WithTenantTx; T-1.2.11 adds them.
