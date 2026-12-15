@@ -496,3 +496,67 @@ func TestPlatformRoleAssignmentsHidden(t *testing.T) {
 		t.Errorf("snupe_platform sees %d role assignments, want 1", n)
 	}
 }
+
+// Platform roles cannot be assigned at tenant or project scope, and tenant
+// roles cannot be assigned at platform scope.
+func TestRoleScopeConstraint(t *testing.T) {
+	db := newDB(t)
+	goose(t, db.owner, "up")
+	f := seed(t, db)
+	ctx := context.Background()
+	tx := asTenant(t, connect(t, db.app), f.tenantA)
+	for _, role := range []string{"platform_admin", "rule_author", "sre", "support", "soc_analyst"} {
+		for _, scope := range []string{"tenant", "project:" + uuid.NewString()} {
+			_, err := tx.Exec(ctx, "SAVEPOINT s")
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = tx.Exec(ctx, `INSERT INTO role_assignment (tenant_id, principal_type, principal_id, role, scope, created_by)
+				VALUES ($1, 'user', 'x', $2, $3, 'x')`, f.tenantA, role, scope)
+			var pgErr *pgconn.PgError
+			if !errors.As(err, &pgErr) || pgErr.Code != "23514" {
+				t.Errorf("%s at %s: err = %v, want check violation", role, scope, err)
+			}
+			_, _ = tx.Exec(ctx, "ROLLBACK TO SAVEPOINT s")
+		}
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO role_assignment (tenant_id, principal_type, principal_id, role, scope, created_by)
+		VALUES ($1, 'group', 'sec-team', 'analyst', 'tenant', 'x')`, f.tenantA); err != nil {
+		t.Fatalf("tenant role at tenant scope: %v", err)
+	}
+	_, err := connect(t, db.plat).Exec(ctx, `INSERT INTO role_assignment (tenant_id, principal_type, principal_id, role, scope, created_by)
+		VALUES (NULL, 'user', 'x', 'analyst', 'platform', 'x')`)
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) || pgErr.Code != "23514" {
+		t.Errorf("tenant role at platform scope: err = %v, want check violation", err)
+	}
+}
+
+// snupe_app may change the tenant name and SOC access only.
+func TestTenantColumnUpdates(t *testing.T) {
+	db := newDB(t)
+	goose(t, db.owner, "up")
+	f := seed(t, db)
+	ctx := context.Background()
+	c := connect(t, db.app)
+	tx := asTenant(t, c, f.tenantA)
+	if _, err := tx.Exec(ctx, "UPDATE tenant SET name = 'A Corp', soc_access_enabled = true"); err != nil {
+		t.Fatalf("allowed columns: %v", err)
+	}
+	for _, stmt := range []string{
+		"UPDATE tenant SET deployment_class = 'dedicated'",
+		"UPDATE tenant SET id = gen_random_uuid()",
+		"UPDATE tenant SET created_at = now()",
+	} {
+		_, _ = tx.Exec(ctx, "SAVEPOINT s")
+		_, err := tx.Exec(ctx, stmt)
+		var pgErr *pgconn.PgError
+		if !errors.As(err, &pgErr) || pgErr.Code != "42501" {
+			t.Errorf("%s: err = %v, want permission denied", stmt, err)
+		}
+		_, _ = tx.Exec(ctx, "ROLLBACK TO SAVEPOINT s")
+	}
+	if _, err := connect(t, db.plat).Exec(ctx, "UPDATE tenant SET deployment_class = 'dedicated' WHERE id = $1", f.tenantB); err != nil {
+		t.Fatalf("snupe_platform update deployment_class: %v", err)
+	}
+}

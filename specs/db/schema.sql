@@ -151,6 +151,8 @@ CREATE TABLE role_assignment (
     created_by     text NOT NULL,
     created_at     timestamptz NOT NULL DEFAULT now(),
     CHECK ((scope = 'platform') = (tenant_id IS NULL)),
+    -- Platform roles only at platform scope, tenant roles never there.
+    CONSTRAINT role_assignment_role_scope_check CHECK ((role IN ('platform_admin', 'rule_author', 'sre', 'support', 'soc_analyst')) = (scope = 'platform')),
     UNIQUE (tenant_id, principal_type, principal_id, role, scope)
 );
 
@@ -230,3 +232,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON role_assignment TO snupe_platform;
 
 -- Append-only tables
 REVOKE UPDATE, DELETE ON finding_event, audit_log FROM snupe_app;
+
+-- snupe_app may change only these tenant columns; deployment_class and the
+-- rest are set by the platform console (snupe_platform).
+REVOKE UPDATE ON tenant FROM snupe_app;
+GRANT UPDATE (name, soc_access_enabled) ON tenant TO snupe_app;

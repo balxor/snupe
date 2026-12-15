@@ -99,7 +99,7 @@ CREATE POLICY tenant_isolation ON finding
 
 Services set `app.tenant_id` per transaction from the authenticated token. Connections without the setting return zero rows.
 
-`tenant` and `audit_log` also have RLS: a session sees its own tenant row and audit rows. Rows with `tenant_id` NULL (platform audit entries, platform role assignments) and other tenants' rows are visible only to the database role `snupe_platform`, used by the platform console.
+`snupe_app` may update only `tenant.name` and `tenant.soc_access_enabled`; other tenant columns are changed by `snupe_platform`. `tenant` and `audit_log` also have RLS: a session sees its own tenant row and audit rows. Rows with `tenant_id` NULL (platform audit entries, platform role assignments) and other tenants' rows are visible only to the database role `snupe_platform`, used by the platform console.
 
 For `soc_analyst` sessions the API sets `app.soc_tenants` (comma-separated tenant IDs: the analyst's list intersected with tenants where `soc_access_enabled` is true). The policy also allows rows in that list (ADR-0011).
 
@@ -112,6 +112,6 @@ For `soc_analyst` sessions the API sets `app.soc_tenants` (comma-separated tenan
 | `principal_type` | `enum` | `user`, `group`, `service_account` |
 | `principal_id` | `text` | User ID, IdP group name or service account ID |
 | `role` | `text` | Tenant or platform role name |
-| `scope` | `text` | `platform`, `tenant` or `project:<uuid>` |
+| `scope` | `text` | `platform`, `tenant` or `project:<uuid>`. Platform roles only at `platform`, tenant roles never there (CHECK) |
 | `soc_tenants` | `uuid[]` | Only for `soc_analyst`; null means all tenants |
 | `created_by`, `created_at` | | Audited |
