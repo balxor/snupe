@@ -29,7 +29,7 @@ The data of record (tenants, projects, scans, findings, events, audit log, polic
 
 ## Consequences
 
-- MinIO and Ceph are not shipped. MinIO may be used only in local development to test the `dcloud` driver against an S3 API.
+- MinIO and Ceph are not shipped. Local development tests the `dcloud` driver against SeaweedFS (Apache-2.0) in the `s3` compose profile. MinIO was the first choice but stopped publishing container images in October 2025 (amended 2026-12-15).
 - In `ephemeral` mode raw SARIF is not retained. Audits rely on normalized findings, `finding_event` and `audit_log`.
 - In `ephemeral` mode there is no off-site backup. A node or storage failure on the backup volume can lose data since the last snapshot. This mode is acceptable only while the deployment holds no customer data that requires the RPO in `backup-and-dr.md`. Switching to `dcloud` is required before onboarding customer repositories under contract.
 - Switching modes is a configuration change plus a migration job that starts writing new blobs to the bucket. No backfill is needed for ephemeral data.

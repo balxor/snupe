@@ -4,7 +4,7 @@
 |-------|-------|---------|---------|------|
 | Unit | Package logic, no I/O | `go test`, `pytest` | Every commit | Required |
 | Contract | Specs valid; handlers and events match specs | Redocly CLI, AsyncAPI CLI, `jsonschema`, `kin-openapi` request/response validation | Every commit | Required |
-| Integration | Service against real PostgreSQL, NATS, MinIO | `testcontainers-go`, `testcontainers-python` | Every PR | Required |
+| Integration | Service against real PostgreSQL, NATS, S3 (SeaweedFS, dev only) | `testcontainers-go`, `testcontainers-python` | Every PR | Required |
 | Rule tests | Each rule's `ruleid`/`ok` annotations | `opengrep test` | Every PR in `rules/` | Required |
 | Isolation | Cross-tenant access attempts | Go test suite in `tests/isolation/` | Release pipeline | Release gate |
 | End-to-end | Webhook to MR comment with a fake SCM | `tests/e2e/`, fake GitHub/GitLab server | Nightly, release | Release gate |

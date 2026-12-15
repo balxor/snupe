@@ -1,0 +1,11 @@
+{
+  "identities": [
+    {
+      "name": "snupe-local",
+      "credentials": [
+        { "accessKey": "snupe-local", "secretKey": "snupe-local-secret" }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

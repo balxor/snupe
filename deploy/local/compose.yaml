@@ -1,0 +1,95 @@
+# Local development stack (T-1.1.02). Dev only: fixed passwords, OpenBao in
+# dev mode, no TLS. Every port binds to 127.0.0.1.
+#
+#   make dev-up                                    # PostgreSQL, NATS, OpenBao
+#   docker compose -f deploy/local/compose.yaml --profile s3 up -d --wait
+#                                                  # adds S3 (SeaweedFS) for the dcloud driver
+#   make dev-down                                  # removes containers and volumes
+#   eval "$(scripts/dev-env.sh)"                   # exports connection variables
+name: snupe-local
+
+services:
+  postgres:
+    # Override with SNUPE_POSTGRES_IMAGE (e.g. a mirror) when Docker Hub is unavailable.
+    image: ${SNUPE_POSTGRES_IMAGE:-pgvector/pgvector:0.8.1-pg16}
+    command: ["postgres", "-c", "listen_addresses=*"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP check: during init the server listens on the socket only, so this
+      # passes after the init scripts have run.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U snupe_app -d snupe"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  nats:
+    image: nats:2.11-alpine
+    command: ["-c", "/etc/nats/nats.conf"]
+    ports:
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
+    volumes:
+      - ./nats/nats.conf:/etc/nats/nats.conf:ro
+      - nats-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz?js-enabled-only=true"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  openbao:
+    image: openbao/openbao:2.4.1
+    command: ["server", "-dev", "-dev-root-token-id=snupe-dev", "-dev-listen-address=0.0.0.0:8200"]
+    cap_add: [IPC_LOCK]
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200
+    ports:
+      - "127.0.0.1:8200:8200"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8200/v1/sys/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # S3-compatible store for testing the dcloud blobstore driver (ADR-0009).
+  # SeaweedFS replaces MinIO, which stopped publishing container images.
+  s3:
+    image: chrislusf/seaweedfs:3.97
+    profiles: [s3]
+    command: ["server", "-dir=/data", "-ip.bind=0.0.0.0", "-s3", "-s3.config=/etc/seaweedfs/s3.json"]
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+      - s3-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status && wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  s3-init:
+    image: chrislusf/seaweedfs:3.97
+    profiles: [s3]
+    depends_on:
+      s3:
+        condition: service_healthy
+    entrypoint: ["sh", "-c", "echo 's3.bucket.create -name snupe-local' | weed shell -master=s3:9333 && touch /tmp/done && sleep infinity"]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/done"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pg-data:
+  nats-data:
+  s3-data:

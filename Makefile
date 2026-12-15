@@ -25,7 +25,7 @@ export GO_MIN_VERSION GOLANGCI_VERSION GITLEAKS_VERSION TRIVY_VERSION GOOSE_VERS
 SERVICES := $(notdir $(wildcard services/*))
 WORKERS  := $(notdir $(wildcard workers/*))
 
-.PHONY: help agent-setup agent-check trace-matrix trace-check trace-impact bootstrap lint test contract-test integration-test dev-up dev-down \
+.PHONY: help agent-setup agent-check trace-matrix trace-check trace-impact bootstrap lint test contract-test integration-test dev-up dev-down dev-check \
         scan-self rules-test task-verify migrate generate
 
 help: ## List targets
@@ -64,11 +64,14 @@ contract-test: ## Validate specs and run contract tests
 integration-test: ## Integration tests against local stack
 	./scripts/integration-test.sh
 
-dev-up: ## Start local stack (PostgreSQL, NATS, OpenBao dev; MinIO with --profile s3)
+dev-up: ## Start local stack (PostgreSQL, NATS, OpenBao dev; S3 via SeaweedFS with --profile s3)
 	docker compose -f deploy/local/compose.yaml up -d --wait
 
-dev-down: ## Stop local stack
-	docker compose -f deploy/local/compose.yaml down -v
+dev-down: ## Stop local stack and remove its volumes (all profiles)
+	docker compose -f deploy/local/compose.yaml --profile s3 down -v
+
+dev-check: ## Check the running local stack (health, roles, ports)
+	./scripts/dev-check.sh
 
 migrate: ## Apply DB migrations to local stack
 	./bin/goose -dir specs/db/migrations postgres "$${DATABASE_URL}" up

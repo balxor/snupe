@@ -42,3 +42,11 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Open: `make dev-up` does not exist yet (T-1.1.02); the db tests need `SNUPE_TEST_DATABASE_URL`, which the local stack should export.
 - Blocked by: none
 - Notes for next agent: dependencies pinned to Go 1.24-compatible releases (otel v1.37.0, pgx v5.7.5, client_golang v1.22.0); latest releases need Go 1.26. `soc_analyst` sessions (`app.soc_tenants`, ADR-0011) are not in WithTenantTx; T-1.2.11 adds them.
+
+### 2026-12-15 T-1.1.02 review
+- Agent: Claude (cloud workspace, Linux amd64, Docker 29.9 / Compose 5.7)
+- Branch / PR: pushed to main (no PR, by owner decision)
+- Done: `deploy/local/compose.yaml` with PostgreSQL 16 + pgvector, NATS 2.11 JetStream (file store on volume `nats-data`), OpenBao 2.4.1 dev mode (root token `snupe-dev`), S3 profile with SeaweedFS 3.97 and bucket `snupe-local`. Init script creates `snupe_owner`, `snupe_app`, `agent_ro` plus `pgcrypto` and `vector`. `scripts/dev-env.sh` prints connection exports; `scripts/dev-check.sh` (`make dev-check`) checks AC1, AC2, AC3, AC4, AC6. `make dev-down` now includes the s3 profile so its volume is removed (AC5). `pkg/platform/db` tests pass against this stack.
+- Open: the default PostgreSQL image `pgvector/pgvector:0.8.1-pg16` was not pulled in this workspace (Docker Hub 429). Verification used a stand-in built from `ghcr.io/cloudnative-pg/postgresql:16` (pgvector 0.8.6) via `SNUPE_POSTGRES_IMAGE`. Run `make dev-up && make dev-check` once on a machine with Docker Hub access.
+- Blocked by: none
+- Notes for next agent: MinIO replaced by SeaweedFS (ADR-0009 amended, THIRD_PARTY_NOTICES updated). `docker compose ps --format json` prints one JSON object per line; use `jq -s`.

@@ -5,6 +5,8 @@ All notable changes to Snupe are documented here. Format: [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Local development stack (`make dev-up`, `make dev-check`, `make dev-down`): PostgreSQL 16 with pgvector, NATS JetStream, OpenBao dev mode, optional S3 profile with SeaweedFS.
+- Shared Go module `pkg/platform`: config, JSON logging, tracing, metrics, tenant transactions.
 - Scoped RBAC with permission matrix, separation of duties and cross-tenant SOC analyst role (ADR-0011); settings and platform console mapping.
 - Documentation traceability: `scripts/trace.py`, generated matrix, CI check and `doc-change` skill.
 - Logic review design (Phase 3), gated by self-hosted model evaluation (ADR-0010).
