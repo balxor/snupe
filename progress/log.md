@@ -50,3 +50,11 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Open: the default PostgreSQL image `pgvector/pgvector:0.8.1-pg16` was not pulled in this workspace (Docker Hub 429). Verification used a stand-in built from `ghcr.io/cloudnative-pg/postgresql:16` (pgvector 0.8.6) via `SNUPE_POSTGRES_IMAGE`. Run `make dev-up && make dev-check` once on a machine with Docker Hub access.
 - Blocked by: none
 - Notes for next agent: MinIO replaced by SeaweedFS (ADR-0009 amended, THIRD_PARTY_NOTICES updated). `docker compose ps --format json` prints one JSON object per line; use `jq -s`.
+
+### 2026-12-15 T-1.1.03 review
+- Agent: Claude (cloud workspace, Linux amd64)
+- Branch / PR: pushed to main (no PR, by owner decision)
+- Done: `deploy/nats/streams.yaml` (SCAN, ANALYZER, INGEST, FINDINGS, DLQ); local `nats.conf` with account PLATFORM and dev tenant accounts TENANT_A, TENANT_B; module `pkg/natsx` (Subject, Publish with AsyncAPI validation and event_id dedup, Consume with DLQ after 5 deliveries, EnsureStreams, cmd natsx-apply); module `tests/integration` with account isolation tests. Unit tests on an embedded NATS server (coverage 88.3%), integration tests against `make dev-up`. golangci-lint 0 issues.
+- Open: SCAN is a work-queue stream but `scan.completed` has two consumers in the AsyncAPI spec; JetStream allows one. Needs a decision (see deploy/nats/README.md). Production operator/JWT accounts are not in this task. LLM stream waits for Phase 2.
+- Blocked by: none
+- Notes for next agent: `pkg/natsx/asyncapi.yaml` is a copy of `specs/events/asyncapi.yaml` (embedded); TestSchemaCopyInSync fails when they differ. Versions pinned for Go 1.24: nats.go v1.45.0, nats-server v2.11.8 (tests only), jsonschema v6.0.2.

@@ -5,6 +5,7 @@ All notable changes to Snupe are documented here. Format: [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- NATS JetStream streams (`deploy/nats/streams.yaml`), per-tenant accounts in the local stack, and Go package `pkg/natsx` (subject builder, schema-validated publish, consumer with dead-letter queue).
 - Local development stack (`make dev-up`, `make dev-check`, `make dev-down`): PostgreSQL 16 with pgvector, NATS JetStream, OpenBao dev mode, optional S3 profile with SeaweedFS.
 - Shared Go module `pkg/platform`: config, JSON logging, tracing, metrics, tenant transactions.
 - Scoped RBAC with permission matrix, separation of duties and cross-tenant SOC analyst role (ADR-0011); settings and platform console mapping.

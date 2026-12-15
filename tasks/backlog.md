@@ -8,7 +8,7 @@ Phase 1 tasks. Phase 2 tasks are added when Phase 1 reaches M1.7 (see `docs/07-r
 |----|-------|--------------|------------|--------|
 | T-1.1.01 | Repo scaffold, `scripts/bootstrap.sh`, verify scripts | n/a | none | done |
 | T-1.1.02 | Local stack (`deploy/local/compose.yaml`) | NFR-009 | T-1.1.01 | review |
-| T-1.1.03 | NATS JetStream streams and accounts | NFR-003, NFR-005 | T-1.1.02 | todo |
+| T-1.1.03 | NATS JetStream streams and accounts | NFR-003, NFR-005 | T-1.1.02 | review |
 | T-1.1.04 | DB baseline migration from `specs/db/schema.sql` with RLS test | NFR-005, NFR-008 | T-1.1.02 | todo |
 | T-1.1.05 | CI pipeline (lint, test, contract, scan-self) | n/a | T-1.1.01 | todo |
 | T-1.1.06 | Internal guard rules (no external LLM, no tenant from request) | ADR-0004, NFR-005 | T-1.1.05 | todo |

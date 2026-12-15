@@ -1,0 +1,22 @@
+# JetStream streams (T-1.1.03). Source: docs/04-infrastructure/storage-and-queue.md.
+# Applied at service startup with natsx.EnsureStreams, or by hand:
+#   go run ./pkg/natsx/cmd/natsx-apply -f deploy/nats/streams.yaml -replicas 1
+# Replicas are 3 in production; local development overrides to 1.
+# LLM (Phase 2: t.*.fix.requested, t.*.triage.requested) is added with M2.
+streams:
+  - name: SCAN
+    subjects: ["t.*.scan.>"]
+    retention: workqueue
+  - name: ANALYZER
+    subjects: ["t.*.analyzer.job"]
+    retention: workqueue
+  - name: INGEST
+    subjects: ["t.*.sarif.uploaded"]
+    retention: workqueue
+  - name: FINDINGS
+    subjects: ["t.*.findings.updated"]
+    retention: interest
+  - name: DLQ
+    subjects: ["t.*.dlq"]
+    retention: limits
+    max_age: 336h
