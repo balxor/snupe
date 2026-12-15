@@ -96,3 +96,18 @@ CREATE POLICY tenant_isolation ON finding
 ```
 
 Services set `app.tenant_id` per transaction from the authenticated token. Connections without the setting return zero rows.
+
+For `soc_analyst` sessions the API sets `app.soc_tenants` (comma-separated tenant IDs: the analyst's list intersected with tenants where `soc_access_enabled` is true). The policy also allows rows in that list (ADR-0011).
+
+### `role_assignment`
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | `uuid` | |
+| `tenant_id` | `uuid` | Null for platform roles |
+| `principal_type` | `enum` | `user`, `group`, `service_account` |
+| `principal_id` | `text` | User ID, IdP group name or service account ID |
+| `role` | `text` | Tenant or platform role name |
+| `scope` | `text` | `platform`, `tenant` or `project:<uuid>` |
+| `soc_tenants` | `uuid[]` | Only for `soc_analyst`; null means all tenants |
+| `created_by`, `created_at` | | Audited |

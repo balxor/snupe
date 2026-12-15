@@ -14,6 +14,7 @@ CREATE TABLE tenant (
     id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name             text NOT NULL,
     deployment_class text NOT NULL DEFAULT 'pooled' CHECK (deployment_class IN ('pooled', 'dedicated')),
+    soc_access_enabled boolean NOT NULL DEFAULT false,
     created_at       timestamptz NOT NULL DEFAULT now()
 );
 
@@ -138,16 +139,33 @@ CREATE TABLE audit_log (
     PRIMARY KEY (id, created_at)
 ) PARTITION BY RANGE (created_at);
 
+CREATE TABLE role_assignment (
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id      uuid REFERENCES tenant(id),
+    principal_type text NOT NULL CHECK (principal_type IN ('user', 'group', 'service_account')),
+    principal_id   text NOT NULL,
+    role           text NOT NULL CHECK (role IN ('viewer', 'developer', 'analyst', 'risk_owner', 'tenant_admin',
+                                                 'platform_admin', 'rule_author', 'sre', 'support', 'soc_analyst')),
+    scope          text NOT NULL CHECK (scope = 'platform' OR scope = 'tenant' OR scope LIKE 'project:%'),
+    soc_tenants    uuid[],
+    created_by     text NOT NULL,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    CHECK ((scope = 'platform') = (tenant_id IS NULL)),
+    UNIQUE (tenant_id, principal_type, principal_id, role, scope)
+);
+
 -- Row-Level Security
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['project','scan','analyzer_run','finding','finding_event','suppression','policy'] LOOP
+  FOREACH t IN ARRAY ARRAY['project','scan','analyzer_run','finding','finding_event','suppression','policy','role_assignment'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
     EXECUTE format($p$CREATE POLICY tenant_isolation ON %I
-                    USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-                    WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid)$p$, t);
+                    USING (tenant_id = current_setting('app.tenant_id', true)::uuid
+                           OR tenant_id = ANY (string_to_array(nullif(current_setting('app.soc_tenants', true), ''), ',')::uuid[]))
+                    WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid
+                           OR tenant_id = ANY (string_to_array(nullif(current_setting('app.soc_tenants', true), ''), ',')::uuid[]))$p$, t);
   END LOOP;
 END $$;
 

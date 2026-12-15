@@ -17,14 +17,13 @@ stateDiagram-v2
 
 ## Roles
 
-| Role | Permissions |
-|------|-------------|
-| `viewer` | Read findings and reports |
-| `developer` | Read, comment, request fix (P2) |
-| `analyst` | Change state to `confirmed` or `false_positive`, create suppressions |
-| `risk_owner` | Set `accepted_risk` with expiry |
-| `tenant_admin` | Projects, policies, users, integrations |
-| `rule_author` | Platform-level role; edits rule repository |
+Roles, scopes and the full permission matrix are defined in [identity-and-access.md](../05-security/identity-and-access.md) (ADR-0011). For triage:
+
+| Action | Role |
+|--------|------|
+| Set `confirmed` or `false_positive` | `analyst`, `soc_analyst` |
+| Set `accepted_risk` with expiry | `risk_owner` (not the user who confirmed the finding) |
+| Create suppressions | `analyst`, `soc_analyst`, `tenant_admin` |
 
 ## Suppression
 

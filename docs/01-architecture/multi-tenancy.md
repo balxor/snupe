@@ -6,7 +6,7 @@ The platform uses a pooled control plane and isolated execution. Decision record
 
 | Layer | Isolation mechanism |
 |-------|---------------------|
-| API | Tenant ID taken from the signed token only, never from request parameters |
+| API | Tenant ID taken from the signed token only, never from request parameters. `soc_analyst` sessions get a tenant list instead (ADR-0011) |
 | Database | Row-Level Security on every tenant table; per-tenant schema for pgvector |
 | Object storage | Prefix `tenants/<tenant_id>/`; IAM policy per service scoped by prefix; SSE with per-tenant key |
 | Queue | Subject prefix `t.<tenant_id>.`; NATS accounts per tenant with per-account limits |
@@ -45,3 +45,4 @@ A test suite runs on every release in a staging cluster with two synthetic tenan
 3. Subscribe to tenant B NATS subjects.
 4. Reach tenant B runner pods over the network.
 5. Retrieve tenant B code chunks through the RAG API (Phase 2).
+6. As `soc_analyst`, read tenant B data when tenant B has SOC access disabled or is not on the analyst's list (ADR-0011).

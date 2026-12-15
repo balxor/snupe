@@ -5,6 +5,7 @@ All notable changes to Snupe are documented here. Format: [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Scoped RBAC with permission matrix, separation of duties and cross-tenant SOC analyst role (ADR-0011); settings and platform console mapping.
 - Documentation traceability: `scripts/trace.py`, generated matrix, CI check and `doc-change` skill.
 - Logic review design (Phase 3), gated by self-hosted model evaluation (ADR-0010).
 - Architecture documentation for Phase 1 (rule-based SAST) and Phase 2 (LLM-assisted SAST).

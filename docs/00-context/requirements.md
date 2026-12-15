@@ -21,6 +21,8 @@
 | FR-013 | The platform SHOULD map each rule to CWE and OWASP Top 10 2021 categories. | SHOULD |
 | FR-014 | The platform SHOULD offer a REST API covering every UI function. | SHOULD |
 | FR-015 | The platform MAY integrate with Jira for ticket creation. | MAY |
+| FR-016 | Access MUST follow scoped role assignments (platform, tenant, project) with the permission matrix and separation of duties in `identity-and-access.md`. | MUST |
+| FR-017 | DTrust SOC analysts MUST be able to triage findings of several tenants in one work queue, only for tenants whose administrator enabled SOC access. | MUST |
 
 ### Phase 2
 

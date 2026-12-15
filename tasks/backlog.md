@@ -74,6 +74,7 @@ Phase 1 tasks. Phase 2 tasks are added when Phase 1 reaches M1.7 (see `docs/07-r
 | T-1.5.05 | Suppression management | FR-011 | T-1.5.04 | refine |
 | T-1.5.06 | report-service: SARIF, CSV, PDF export | FR-012 | T-1.2.13 | refine |
 | T-1.5.07 | SLA tracking and breach events | FR-009 | T-1.2.13 | refine |
+| T-1.5.08 | Tenant and project settings screens | FR-016 | T-1.5.01, T-1.2.11 | refine |
 
 ## M1.6 Additional analyzers
 
@@ -95,3 +96,4 @@ Phase 1 tasks. Phase 2 tasks are added when Phase 1 reaches M1.7 (see `docs/07-r
 | T-1.7.04 | Bitbucket integration (beta) | FR-001, FR-007 | T-1.3.04 | refine |
 | T-1.7.05 | Air-gap release bundle | NFR-009 | T-1.1.07 | refine |
 | T-1.7.06 | Automated restore test | backup-and-dr.md | T-1.1.04 | refine |
+| T-1.7.07 | Platform console and SOC work queue across tenants | FR-017 | T-1.5.08 | refine |

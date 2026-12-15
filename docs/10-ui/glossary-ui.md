@@ -34,6 +34,17 @@ Dashboard, Scan, Finding, Rule, Rule pack, Policy, Gate, Fingerprint, Branch, Co
 | Loading | Memuat |
 | No data | Belum ada data |
 
+## Roles
+
+| Role (API) | Label |
+|------------|-------|
+| `viewer` | Viewer |
+| `developer` | Developer |
+| `analyst` | Analyst |
+| `risk_owner` | Risk owner |
+| `tenant_admin` | Admin tenant |
+| `soc_analyst` | Analyst SOC DTrust |
+
 ## Finding states
 
 | State (API) | Label |

@@ -23,6 +23,8 @@ Impact of a change: `make trace-impact FILES="path/one.md path/two.md"`.
 | FR-013 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.06-normalizer.md` | - |
 | FR-014 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.12-api-projects-scans.md` | - |
 | FR-015 | `docs/00-context/requirements.md` | - | - | - | - |
+| FR-016 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md` | `docs/10-ui/screens/settings.md` |
+| FR-017 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md` | `docs/10-ui/screens/settings.md` |
 | FR-101 | `docs/00-context/requirements.md` | - | - | - | - |
 | FR-102 | `docs/00-context/requirements.md` | - | - | - | - |
 | FR-103 | `docs/00-context/requirements.md` | - | - | - | - |
@@ -89,8 +91,8 @@ Impact of a change: `make trace-impact FILES="path/one.md path/two.md"`.
 | UI-33 | `docs/10-ui/standard.md` | - | - | - | - |
 | UI-34 | `docs/10-ui/standard.md` | - | - | - | `docs/10-ui/checklist.md` |
 | UI-35 | `docs/10-ui/standard.md` | - | - | - | - |
-| UI-36 | `docs/10-ui/standard.md` | - | - | - | `docs/10-ui/checklist.md`<br>`docs/10-ui/research/carbon-research-2026-11.md`<br>`docs/10-ui/screen-spec-template.md` |
-| UI-37 | `docs/10-ui/standard.md` | - | - | - | `docs/10-ui/checklist.md`<br>`docs/10-ui/screen-spec-template.md`<br>`docs/10-ui/screens/dashboard.md` |
+| UI-36 | `docs/10-ui/standard.md` | - | - | - | `docs/05-security/identity-and-access.md`<br>`docs/10-ui/checklist.md`<br>`docs/10-ui/research/carbon-research-2026-11.md`<br>`docs/10-ui/screen-spec-template.md` |
+| UI-37 | `docs/10-ui/standard.md` | - | - | - | `docs/05-security/identity-and-access.md`<br>`docs/10-ui/checklist.md`<br>`docs/10-ui/screen-spec-template.md`<br>`docs/10-ui/screens/dashboard.md` |
 | UI-38 | `docs/10-ui/standard.md` | - | - | - | `docs/10-ui/checklist.md`<br>`docs/10-ui/research/carbon-research-2026-11.md` |
 | UI-39 | `docs/10-ui/standard.md` | `adr/0007-adopt-carbon-with-deviations.md` | - | - | `docs/10-ui/checklist.md`<br>`docs/10-ui/research/carbon-research-2026-11.md` |
 | UI-40 | `docs/10-ui/standard.md` | - | - | - | `docs/10-ui/checklist.md` |
@@ -151,6 +153,7 @@ Impact of a change: `make trace-impact FILES="path/one.md path/two.md"`.
 | ADR-0008 | `adr/0008-openbao-for-secrets.md` | - | - | - | `THIRD_PARTY_NOTICES.md` |
 | ADR-0009 | `adr/0009-blob-storage-modes.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.02-local-stack.md` | `THIRD_PARTY_NOTICES.md`<br>`docs/01-architecture/container-view.md`<br>`docs/04-infrastructure/storage-and-queue.md`<br>`docs/06-operations/backup-and-dr.md` |
 | ADR-0010 | `adr/0010-llm-logic-review.md` | - | - | - | `docs/03-phase-2-llm-features/logic-review.md`<br>`docs/03-phase-2-llm-features/overview.md`<br>`docs/06-operations/observability.md` |
+| ADR-0011 | `adr/0011-rbac-and-soc-access.md` | - | - | - | `docs/01-architecture/data-model.md`<br>`docs/01-architecture/multi-tenancy.md`<br>`docs/02-phase-1-rules-engine/triage-workflow.md`<br>`docs/05-security/identity-and-access.md`<br>`docs/10-ui/screens/settings.md` |
 
 ## Assumption (A)
 
@@ -265,6 +268,7 @@ Impact of a change: `make trace-impact FILES="path/one.md path/two.md"`.
 | T-1.5.05 | `tasks/backlog.md` | - | - | - | - |
 | T-1.5.06 | `tasks/backlog.md` | - | - | - | - |
 | T-1.5.07 | `tasks/backlog.md` | - | - | - | - |
+| T-1.5.08 | `tasks/backlog.md` | - | - | - | `docs/10-ui/screens/settings.md` |
 | T-1.6.01 | `tasks/backlog.md` | - | - | - | - |
 | T-1.6.02 | `tasks/backlog.md` | - | - | - | - |
 | T-1.6.03 | `tasks/backlog.md` | - | - | - | - |
@@ -276,3 +280,4 @@ Impact of a change: `make trace-impact FILES="path/one.md path/two.md"`.
 | T-1.7.04 | `tasks/backlog.md` | - | - | - | - |
 | T-1.7.05 | `tasks/backlog.md` | - | - | - | - |
 | T-1.7.06 | `tasks/backlog.md` | - | - | - | - |
+| T-1.7.07 | `tasks/backlog.md` | - | - | - | `docs/10-ui/screens/settings.md` |
