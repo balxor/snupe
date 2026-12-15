@@ -25,7 +25,8 @@ check "AC3 broken asyncapi rejected" fails ./scripts/contract-test.sh tests/fixt
 check "AC3 broken json schema rejected" fails ./scripts/contract-test.sh tests/fixtures/specs/broken.schema.json
 
 # AC4
-check "AC4 integration-test with none" bash -c "./scripts/integration-test.sh | grep -q 'no integration tests'"
+# Run a copy of the script in an empty tree: the repository now has tests.
+check "AC4 integration-test with none" bash -c 'd=$(mktemp -d) && mkdir -p "$d/scripts" && cp scripts/integration-test.sh "$d/scripts/" && "$d/scripts/integration-test.sh" | grep -q "no integration tests"; r=$?; rm -rf "$d"; exit $r'
 
 # AC5
 check "AC5 rules-regression usage" bash -c "./scripts/rules-regression.sh; test \$? -eq 2"
