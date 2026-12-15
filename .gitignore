@@ -8,3 +8,7 @@
 /.out/
 *.sarif
 !specs/sarif/examples/**/*.sarif
+
+# Helm dependencies built by scripts/helm-check.sh
+deploy/helm/**/charts/*.tgz
+deploy/helm/**/Chart.lock

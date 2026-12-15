@@ -12,7 +12,7 @@ Phase 1 tasks. Phase 2 tasks are added when Phase 1 reaches M1.7 (see `docs/07-r
 | T-1.1.04 | DB baseline migration from `specs/db/schema.sql` with RLS test | NFR-005, NFR-008 | T-1.1.02 | done |
 | T-1.1.05 | CI pipeline (lint, test, contract, scan-self) | n/a | T-1.1.01 | done |
 | T-1.1.06 | Internal guard rules (no external LLM, no tenant from request) | ADR-0004, NFR-005 | T-1.1.05 | done |
-| T-1.1.07 | Helm chart skeleton and `kubeconform` check | NFR-009 | T-1.1.01 | todo |
+| T-1.1.07 | Helm chart skeleton and `kubeconform` check | NFR-009 | T-1.1.01 | review |
 | T-1.1.08 | Shared Go package: config, slog, OpenTelemetry, metrics, tenant context | NFR-005 | T-1.1.01 | done |
 | T-1.1.09 | `pkg/blobstore` with `ephemeral` and `dcloud` drivers, guard rule against direct S3 SDK use | ADR-0009 | T-1.1.08 | refine |
 

@@ -1,0 +1,35 @@
+apiVersion: v2
+name: snupe
+description: Snupe self-hosted SAST platform, Phase 1 core services.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+# Service charts live in charts/; each depends on the snupe-lib library chart.
+dependencies:
+  - name: platform-api
+    version: 0.1.0
+    condition: platform-api.enabled
+  - name: webhook-receiver
+    version: 0.1.0
+    condition: webhook-receiver.enabled
+  - name: scan-orchestrator
+    version: 0.1.0
+    condition: scan-orchestrator.enabled
+  - name: findings-ingestor
+    version: 0.1.0
+    condition: findings-ingestor.enabled
+  - name: policy-engine
+    version: 0.1.0
+    condition: policy-engine.enabled
+  - name: scm-notifier
+    version: 0.1.0
+    condition: scm-notifier.enabled
+  - name: rule-registry
+    version: 0.1.0
+    condition: rule-registry.enabled
+  - name: report-service
+    version: 0.1.0
+    condition: report-service.enabled
+  - name: web-ui
+    version: 0.1.0
+    condition: web-ui.enabled

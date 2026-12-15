@@ -3,6 +3,8 @@ ignore: |
   bin/
   node_modules/
   .out/
+  # Helm templates are Go templates, not YAML; scripts/helm-check.sh validates the rendered output.
+  deploy/helm/**/templates/
 rules:
   line-length: disable
   document-start: disable

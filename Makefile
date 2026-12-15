@@ -16,18 +16,20 @@ GOOSE_VERSION         ?= v3.30.2
 SQLC_VERSION          ?= v1.31.1
 OAPI_CODEGEN_VERSION  ?= v2.9.0
 OPENGREP_VERSION      ?= v1.30.0
+HELM_VERSION          ?= v4.3.3
+KUBECONFORM_VERSION   ?= v0.8.0
 REDOCLY_VERSION       ?= 2.91.0
 ASYNCAPI_VERSION      ?= 6.3.1
 AJV_CLI_VERSION       ?= 5.0.0
 export GO_MIN_VERSION GOLANGCI_VERSION GITLEAKS_VERSION TRIVY_VERSION GOOSE_VERSION \
-       SQLC_VERSION OAPI_CODEGEN_VERSION OPENGREP_VERSION REDOCLY_VERSION ASYNCAPI_VERSION AJV_CLI_VERSION
+       SQLC_VERSION OAPI_CODEGEN_VERSION OPENGREP_VERSION HELM_VERSION KUBECONFORM_VERSION REDOCLY_VERSION ASYNCAPI_VERSION AJV_CLI_VERSION
 
 SERVICES := $(notdir $(wildcard services/*))
 # Every Go module in go.work (pkg, services, tests).
 GO_MODULES := $(patsubst %/go.mod,%,$(wildcard pkg/*/go.mod services/*/go.mod tests/*/go.mod))
 WORKERS  := $(notdir $(wildcard workers/*))
 
-.PHONY: help agent-setup agent-check trace-matrix trace-check trace-impact bootstrap lint test contract-test integration-test dev-up dev-down dev-check \
+.PHONY: help agent-setup agent-check trace-matrix trace-check trace-impact bootstrap lint test contract-test integration-test dev-up dev-down dev-check helm-check \
         scan-self rules-test task-verify migrate generate
 
 help: ## List targets
@@ -49,6 +51,7 @@ lint: ## Lint Go, Python, TypeScript, YAML, specs
 	./scripts/check-mcp-sync.sh
 	@if command -v yamllint >/dev/null; then yamllint -s .; else echo "yamllint not installed, skipped"; fi
 	python3 scripts/trace.py check
+	./scripts/helm-check.sh
 
 test: ## Unit tests. SERVICE=<name> for one service
 ifdef SERVICE
@@ -103,6 +106,9 @@ trace-impact: ## List documents affected by FILES="a.md b.md"
 
 generate: ## Generate code from specs (oapi-codegen, sqlc)
 	./scripts/generate.sh
+
+helm-check: ## Lint, render and validate the Helm charts (kubeconform, policy checks)
+	./scripts/helm-check.sh
 
 rules-test: ## Run Opengrep rule tests
 	@if [ -n "$$(find rules -name '*.yaml' 2>/dev/null | head -1)" ]; then ./bin/opengrep test rules/; else echo "no rules yet"; fi

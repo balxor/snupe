@@ -1,0 +1,17 @@
+{{- if .Values.createNamespaces }}
+{{- range (include "snupe.namespaces" . | fromJsonArray) }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- include "snupe.labels" $ | nindent 4 }}
+    snupe.io/role: {{ .role }}
+    {{- with .tenant }}
+    snupe.io/tenant: {{ . }}
+    {{- end }}
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+{{- end }}
+{{- end }}

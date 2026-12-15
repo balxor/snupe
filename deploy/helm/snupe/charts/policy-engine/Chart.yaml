@@ -1,0 +1,10 @@
+apiVersion: v2
+name: policy-engine
+description: Evaluates gate policies (OPA/Rego).
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+dependencies:
+  - name: snupe-lib
+    version: 0.1.0
+    repository: file://../../../snupe-lib

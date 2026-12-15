@@ -1,0 +1,1 @@
+{{- include "snupe-lib.service" . }}

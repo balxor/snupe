@@ -63,6 +63,8 @@ go_tool gitleaks      github.com/zricethezav/gitleaks/v8                     "$G
 go_tool goose         github.com/pressly/goose/v3/cmd/goose                  "$GOOSE_VERSION"
 go_tool oapi-codegen  github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen "$OAPI_CODEGEN_VERSION"
 go_tool sqlc          github.com/sqlc-dev/sqlc/cmd/sqlc                      "$SQLC_VERSION" 1
+go_tool helm          helm.sh/helm/v4/cmd/helm                               "$HELM_VERSION"
+go_tool kubeconform   github.com/yannh/kubeconform/cmd/kubeconform           "$KUBECONFORM_VERSION"
 go_tool trivy         github.com/aquasecurity/trivy/cmd/trivy                "$TRIVY_VERSION"
 
 # Node tools (contract tests)

@@ -1,0 +1,56 @@
+# Umbrella values. Per-service settings go under the service name, for example
+#   platform-api:
+#     image:
+#       digest: sha256:...
+global:
+  image:
+    registry: registry.dtrust.local
+    # Default tag for all services; empty means each chart's appVersion.
+    tag: ""
+  imagePullSecrets: []
+  namespaces:
+    # Core services.
+    platform: sast-platform
+    # PostgreSQL, NATS, OpenBao (installed by their own charts).
+    data: sast-data
+    # Namespace of the ingress gateway (Envoy Gateway).
+    gateway: envoy-gateway-system
+    # Runner namespace per tenant; {tenant} is replaced by the tenant key.
+    runnerTemplate: sast-run-{tenant}
+  blobstore:
+    # ephemeral now; dcloud when DCloud object storage is available (ADR-0009).
+    mode: ephemeral
+
+# Create the namespaces above (labelled for Pod Security "restricted").
+createNamespaces: true
+
+# Tenants that get a runner namespace. Key: short tenant key (DNS label).
+#   tenants:
+#     - key: acme
+tenants: []
+
+networkPolicies:
+  # Kube DNS, allowed as egress from every namespace.
+  dns:
+    namespace: kube-system
+    podLabels:
+      k8s-app: kube-dns
+
+platform-api:
+  enabled: true
+webhook-receiver:
+  enabled: true
+scan-orchestrator:
+  enabled: true
+findings-ingestor:
+  enabled: true
+policy-engine:
+  enabled: true
+scm-notifier:
+  enabled: true
+rule-registry:
+  enabled: true
+report-service:
+  enabled: true
+web-ui:
+  enabled: true

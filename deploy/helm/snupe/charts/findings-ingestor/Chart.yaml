@@ -1,0 +1,10 @@
+apiVersion: v2
+name: findings-ingestor
+description: Parses SARIF, fingerprints and deduplicates findings.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+dependencies:
+  - name: snupe-lib
+    version: 0.1.0
+    repository: file://../../../snupe-lib

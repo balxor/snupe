@@ -1,0 +1,12 @@
+# Used by scripts/helm-check.sh: tenants, a digest-pinned image and a tag.
+global:
+  image:
+    tag: "1.2.3"
+tenants:
+  - key: acme
+  - key: bank-x
+platform-api:
+  image:
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000001
+report-service:
+  enabled: false

@@ -95,3 +95,11 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 
 ### 2026-12-15 T-1.1.06 done
 - Accepted by owner.
+
+### 2026-12-15 T-1.1.07 review
+- Agent: Claude (cloud workspace, Helm v4.3.3, kubeconform v0.8.0)
+- Branch / PR: pushed to main (no PR, by owner decision)
+- Done: umbrella `deploy/helm/snupe` (9 service charts: platform-api, webhook-receiver, scan-orchestrator, findings-ingestor, policy-engine, scm-notifier, rule-registry, report-service, web-ui), library `deploy/helm/snupe-lib`, Namespace objects (platform, data, one runner namespace per `tenants[].key`, Pod Security restricted), default-deny plus Phase 1 allow flows. `scripts/helm-check.sh`: lint --strict, template with default and ci/test-values.yaml, kubeconform -strict for Kubernetes 1.29 (78 resources valid), policy checks for AC3 to AC5, negative checks (bad digest, bad tenant key, missing limit). Helm and kubeconform added to bootstrap; `make lint` runs helm-check.
+- Open: SCM egress (FQDN), DCloud egress, gateway routes, HPA/KEDA and PodDisruptionBudgets come with the service and runner tasks. Health endpoints /healthz and /readyz on port 8080 are assumed by the probes; services must implement them.
+- Blocked by: none
+- Notes for next agent: helm templates are excluded from yamllint; helm-check validates the rendered output. Subchart dependencies (snupe-lib .tgz) are built by helm-check and ignored by git.

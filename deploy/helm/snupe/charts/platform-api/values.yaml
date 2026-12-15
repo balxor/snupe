@@ -1,0 +1,35 @@
+# platform-api: REST API, RBAC enforcement, tenant context.
+image:
+  # Defaults to snupe/platform-api in global.image.registry.
+  repository: ""
+  # Defaults to global.image.tag, then the chart appVersion.
+  tag: ""
+  # sha256:<64 hex>. When set, the image is referenced by digest.
+  digest: ""
+replicas: 2
+# Exposed through the gateway (NetworkPolicy allows ingress from it).
+exposed: true
+ports:
+  http: 8080
+  metrics: 9090
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+serviceAccount:
+  automountToken: false
+env: []
+args: []
+# Defaults when the chart is rendered on its own; the umbrella chart sets these.
+global:
+  image:
+    registry: registry.dtrust.local
+    tag: ""
+  imagePullSecrets: []
+  namespaces:
+    platform: sast-platform
+  blobstore:
+    mode: ephemeral
