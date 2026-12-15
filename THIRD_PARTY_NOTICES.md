@@ -47,6 +47,21 @@ Adding a component to a shipped image or service requires a row below in the sam
 | Envoy | Apache-2.0 | Gateway |
 | Keycloak | Apache-2.0 | Bundled IdP |
 
+### Go libraries compiled into services
+
+Direct dependencies of the shared modules in `pkg/`. Trivy licence scanning in `make scan-self` reports the full dependency tree and fails on restricted licences.
+
+| Component | Licence | Used by |
+|-----------|---------|---------|
+| jackc/pgx | MIT | `pkg/platform/db` |
+| OpenTelemetry Go | Apache-2.0 | `pkg/platform/telemetry` |
+| Prometheus client_golang | Apache-2.0 | `pkg/platform/metrics` |
+| google/uuid | BSD-3-Clause | `pkg/platform`, `pkg/natsx`, `pkg/blobstore` |
+| nats.go | Apache-2.0 | `pkg/natsx` |
+| santhosh-tekuri/jsonschema | Apache-2.0 | `pkg/natsx` |
+| go-yaml (gopkg.in/yaml.v3) | MIT and Apache-2.0 | `pkg/natsx` |
+| AWS SDK for Go v2 (S3 client) | Apache-2.0 | `pkg/blobstore` (`dcloud` driver; NOTICE file required) |
+
 ### Phase 2
 
 | Component | Licence | Use |
