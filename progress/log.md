@@ -114,3 +114,6 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Open: per-tenant server-side encryption key for DCloud (multi-tenancy.md) depends on what DCloud supports (SSE-C or KMS); not implemented. Retention and lifecycle rules are bucket configuration, not code.
 - Blocked by: none
 - Notes for next agent: the workspace disk filled during this task (SeaweedFS refuses writes below 1% free and returns 500); `go clean -modcache` freed space. Not a code issue.
+
+### 2026-12-15 T-1.1.09 done, M1.1 complete
+- Accepted by owner. All M1.1 tasks done. Next: M1.2 (start with T-1.2.11 auth middleware or T-1.2.01 webhook-receiver).
