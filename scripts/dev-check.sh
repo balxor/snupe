@@ -24,7 +24,7 @@ ok "ports bound to 127.0.0.1"
 
 # AC2: roles.
 q() { psql "$1" -XAtqc "$2"; }
-[ "$(q "$DATABASE_URL" "select count(*) from pg_roles where rolname in ('snupe_owner','snupe_app','agent_ro') and not rolsuper and not rolbypassrls")" = 3 ] \
+[ "$(q "$DATABASE_URL" "select count(*) from pg_roles where rolname in ('snupe_owner','snupe_app','snupe_platform','agent_ro') and not rolsuper and not rolbypassrls")" = 4 ] \
   || fail "roles missing or privileged"
 q "$DATABASE_URL" "create table dev_check_probe(id int)" || fail "snupe_owner cannot run DDL"
 trap 'q "$DATABASE_URL" "drop table if exists dev_check_probe" >/dev/null 2>&1 || true' EXIT
@@ -34,7 +34,7 @@ q "$SNUPE_AGENT_DATABASE_URL" "select count(*) from dev_check_probe" >/dev/null 
 q "$SNUPE_AGENT_DATABASE_URL" "insert into dev_check_probe values (2)" 2>/dev/null && fail "agent_ro can write"
 [ "$(q "$DATABASE_URL" "select count(*) from pg_extension where extname in ('pgcrypto','vector')")" = 2 ] \
   || fail "pgcrypto or vector extension missing"
-ok "roles snupe_owner, snupe_app, agent_ro and extensions"
+ok "roles snupe_owner, snupe_app, snupe_platform, agent_ro and extensions"
 
 # AC4: JetStream with file storage on the named volume.
 curl -fsS http://127.0.0.1:8222/jsz | jq -e '.config.store_dir == "/data/jetstream"' >/dev/null \

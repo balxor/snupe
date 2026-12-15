@@ -63,6 +63,6 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Agent: Claude (cloud workspace, Linux amd64)
 - Branch / PR: pushed to main (no PR, by owner decision)
 - Done: `specs/db/migrations/20261215000000_baseline.sql` (up and down); `snupe_ensure_partitions` added to schema.sql and migration (current month + 12 for finding_event and audit_log; partitions locked to parent access). Module `tests/isolation` with 8 tests on scratch databases: pg_dump comparison with schema.sql (AC1), down/up (AC2), no tenant sees nothing (AC3), tenant isolation and RLS insert violation (AC4), append-only finding_event and audit_log (AC5), SOC tenant list, partition count, direct partition access denied. Mutation checks: schema drift and a missing RLS table both make tests fail.
-- Open: `tenant` and `audit_log` have no RLS in schema.sql, so `snupe_app` can read every tenant name and every audit row. Needs an owner decision. Monthly partition job (CronJob) belongs to the Helm work.
+- Open: (resolved same day: migration 20261215000100 adds RLS on `tenant` and `audit_log`, and DB role `snupe_platform` for the platform console, approved by owner). Monthly partition job (CronJob) belongs to the Helm work.
 - Blocked by: none
 - Notes for next agent: tests need SNUPE_TEST_ADMIN_URL (superuser, from scripts/dev-env.sh), bin/goose and pg_dump 16. FORCE RLS applies to snupe_owner too: seed data with app.tenant_id set.

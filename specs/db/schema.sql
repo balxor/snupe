@@ -200,5 +200,33 @@ BEGIN
   END LOOP;
 END $$;
 
+-- tenant and audit_log. A tenant session sees its
+-- own tenant row and audit rows; platform rows (tenant_id NULL) and other
+-- tenants are visible only to snupe_platform (platform console).
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['tenant','audit_log'] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
+  END LOOP;
+END $$;
+CREATE POLICY tenant_isolation ON tenant
+    USING (id = current_setting('app.tenant_id', true)::uuid
+           OR id = ANY (string_to_array(nullif(current_setting('app.soc_tenants', true), ''), ',')::uuid[]))
+    WITH CHECK (id = current_setting('app.tenant_id', true)::uuid);
+CREATE POLICY tenant_isolation ON audit_log
+    USING (tenant_id = current_setting('app.tenant_id', true)::uuid
+           OR tenant_id = ANY (string_to_array(nullif(current_setting('app.soc_tenants', true), ''), ',')::uuid[]))
+    WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid
+           OR tenant_id = ANY (string_to_array(nullif(current_setting('app.soc_tenants', true), ''), ',')::uuid[]));
+CREATE POLICY platform_access ON tenant TO snupe_platform USING (true) WITH CHECK (true);
+CREATE POLICY platform_access ON audit_log TO snupe_platform USING (true) WITH CHECK (true);
+CREATE POLICY platform_access ON role_assignment TO snupe_platform USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, UPDATE ON tenant TO snupe_platform;
+GRANT SELECT, INSERT ON audit_log TO snupe_platform;
+GRANT USAGE ON SEQUENCE audit_log_id_seq TO snupe_platform;
+GRANT SELECT, INSERT, UPDATE, DELETE ON role_assignment TO snupe_platform;
+
 -- Append-only tables
 REVOKE UPDATE, DELETE ON finding_event, audit_log FROM snupe_app;

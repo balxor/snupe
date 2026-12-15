@@ -87,7 +87,7 @@ Decision record: [ADR-0011](../../adr/0011-rbac-and-soc-access.md).
 | Identity | Mechanism | Permissions | Lifetime |
 |----------|-----------|-------------|----------|
 | Service to service | Mesh mTLS (SPIFFE IDs) | Per service policy | Hours, auto-rotated |
-| Service to PostgreSQL | OpenBao database secrets engine | `snupe_app` role | 1 hour |
+| Service to PostgreSQL | OpenBao database secrets engine | `snupe_app` role (tenant services), `snupe_platform` (platform console only) | 1 hour |
 | Runner to SCM | Per-job token minted from GitHub App or GitLab token | Read repository | 15 minutes |
 | Runner to blob storage | Pre-signed URL (`dcloud` mode) or API stream (`ephemeral`) | Upload one SARIF | 30 minutes |
 | CI CLI to API | Project-scoped API token, hashed at rest (Argon2id) | `scan:run`, `finding:read` | Until revoked, max 1 year |

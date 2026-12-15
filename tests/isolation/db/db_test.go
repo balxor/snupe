@@ -36,6 +36,7 @@ type scratch struct {
 	owner string // URL as snupe_owner
 	app   string // URL as snupe_app
 	agent string // URL as agent_ro
+	plat  string // URL as snupe_platform
 }
 
 func adminURL(t *testing.T) string {
@@ -89,7 +90,7 @@ func newDB(t *testing.T) scratch {
 		CREATE EXTENSION IF NOT EXISTS vector;
 		REVOKE ALL ON SCHEMA public FROM PUBLIC;
 		ALTER SCHEMA public OWNER TO snupe_owner;
-		GRANT USAGE ON SCHEMA public TO snupe_app, agent_ro;
+		GRANT USAGE ON SCHEMA public TO snupe_app, snupe_platform, agent_ro;
 		ALTER DEFAULT PRIVILEGES FOR ROLE snupe_owner IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO snupe_app;
 		ALTER DEFAULT PRIVILEGES FOR ROLE snupe_owner IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO snupe_app;
 		ALTER DEFAULT PRIVILEGES FOR ROLE snupe_owner IN SCHEMA public GRANT SELECT ON TABLES TO agent_ro;`); err != nil {
@@ -100,6 +101,7 @@ func newDB(t *testing.T) scratch {
 		owner: withUser(admin, name, "snupe_owner"),
 		app:   withUser(admin, name, "snupe_app"),
 		agent: withUser(admin, name, "agent_ro"),
+		plat:  withUser(admin, name, "snupe_platform"),
 	}
 }
 
@@ -172,11 +174,11 @@ func diff(want, got string) string {
 	return buf.String()
 }
 
-// AC2: down removes everything, up works again.
+// AC2: rolling back every migration removes everything, up works again.
 func TestDownThenUp(t *testing.T) {
 	db := newDB(t)
 	goose(t, db.owner, "up")
-	goose(t, db.owner, "down")
+	goose(t, db.owner, "reset")
 	var left string
 	err := connect(t, db.owner).QueryRow(context.Background(), `
 		SELECT coalesce(string_agg(name, ', '), '') FROM (
@@ -423,5 +425,74 @@ func TestPartitionsNotDirectlyAccessible(t *testing.T) {
 		if !errors.As(err, &pgErr) || pgErr.Code != "42501" {
 			t.Errorf("direct read of %s: err = %v, want permission denied", part, err)
 		}
+	}
+}
+
+// A tenant session sees only its own tenant row; the platform role sees all.
+func TestTenantRowIsolation(t *testing.T) {
+	db := newDB(t)
+	goose(t, db.owner, "up")
+	f := seed(t, db)
+	c := connect(t, db.app)
+	if n := count(t, c, "tenant"); n != 0 {
+		t.Errorf("no tenant set: sees %d tenant rows", n)
+	}
+	tx := asTenant(t, c, f.tenantA)
+	var id uuid.UUID
+	if err := tx.QueryRow(context.Background(), "SELECT id FROM tenant").Scan(&id); err != nil || id != f.tenantA {
+		t.Errorf("tenant A sees tenant %v (%v)", id, err)
+	}
+	if n := count(t, connect(t, db.plat), "tenant"); n != 2 {
+		t.Errorf("snupe_platform sees %d tenants, want 2", n)
+	}
+}
+
+// audit_log: tenant rows per tenant, platform rows (tenant_id NULL) only for snupe_platform.
+func TestAuditLogIsolation(t *testing.T) {
+	db := newDB(t)
+	goose(t, db.owner, "up")
+	f := seed(t, db)
+	ctx := context.Background()
+	p := connect(t, db.plat)
+	for _, tenant := range []any{f.tenantA, f.tenantB, nil} {
+		if _, err := p.Exec(ctx, `INSERT INTO audit_log (tenant_id, actor, action, target, hash)
+			VALUES ($1, 'u', 'role.assign', 'x', repeat('0', 64))`, tenant); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := count(t, p, "audit_log"); n != 3 {
+		t.Errorf("snupe_platform sees %d audit rows, want 3", n)
+	}
+	c := connect(t, db.app)
+	if n := count(t, c, "audit_log"); n != 0 {
+		t.Errorf("no tenant set: sees %d audit rows", n)
+	}
+	tx := asTenant(t, c, f.tenantA)
+	if n := count(t, tx, "audit_log"); n != 1 {
+		t.Errorf("tenant A sees %d audit rows, want 1", n)
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO audit_log (tenant_id, actor, action, target, hash)
+		VALUES ($1, 'u', 'x', 'x', repeat('0', 64))`, f.tenantB)
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) || pgErr.Code != "42501" {
+		t.Errorf("tenant A writes tenant B audit row: err = %v", err)
+	}
+}
+
+// Platform role assignments (tenant_id NULL) are invisible to tenant sessions.
+func TestPlatformRoleAssignmentsHidden(t *testing.T) {
+	db := newDB(t)
+	goose(t, db.owner, "up")
+	f := seed(t, db)
+	ctx := context.Background()
+	if _, err := connect(t, db.plat).Exec(ctx, `INSERT INTO role_assignment (tenant_id, principal_type, principal_id, role, scope, created_by)
+		VALUES (NULL, 'user', 'soc1', 'soc_analyst', 'platform', 'admin')`); err != nil {
+		t.Fatal(err)
+	}
+	if n := count(t, asTenant(t, connect(t, db.app), f.tenantA), "role_assignment"); n != 0 {
+		t.Errorf("tenant A sees %d role assignments, want 0", n)
+	}
+	if n := count(t, connect(t, db.plat), "role_assignment"); n != 1 {
+		t.Errorf("snupe_platform sees %d role assignments, want 1", n)
 	}
 }

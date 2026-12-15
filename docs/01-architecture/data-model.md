@@ -99,6 +99,8 @@ CREATE POLICY tenant_isolation ON finding
 
 Services set `app.tenant_id` per transaction from the authenticated token. Connections without the setting return zero rows.
 
+`tenant` and `audit_log` also have RLS: a session sees its own tenant row and audit rows. Rows with `tenant_id` NULL (platform audit entries, platform role assignments) and other tenants' rows are visible only to the database role `snupe_platform`, used by the platform console.
+
 For `soc_analyst` sessions the API sets `app.soc_tenants` (comma-separated tenant IDs: the analyst's list intersected with tenants where `soc_access_enabled` is true). The policy also allows rows in that list (ADR-0011).
 
 ### `role_assignment`
