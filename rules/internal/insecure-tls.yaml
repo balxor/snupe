@@ -1,0 +1,16 @@
+rules:
+  - id: internal.insecure-tls
+    message: >-
+      TLS certificate verification disabled. Platform traffic uses mesh mTLS or
+      verified TLS; mount the CA bundle instead of skipping verification.
+    severity: ERROR
+    languages: [go, python]
+    pattern-either:
+      - pattern-regex: \bInsecureSkipVerify\s*(:|=)\s*true\b
+      - pattern-regex: \bverify\s*=\s*False\b
+    metadata:
+      cwe: [295]
+      owasp: ["A07:2021"]
+      confidence: high
+      internal_severity: high
+      references: ["docs/09-agents/guardrails.md", "https://cwe.mitre.org/data/definitions/295.html"]

@@ -1,0 +1,25 @@
+Generic test cases (Go, Python, YAML, env files all read as text).
+
+// ruleid: internal.no-external-llm
+const baseURL = "https://api.openai.com/v1"
+
+# ruleid: internal.no-external-llm
+client = Anthropic(base_url="https://API.Anthropic.com")
+
+# ruleid: internal.no-external-llm
+LLM_ENDPOINT=https://api.deepseek.com/chat/completions
+
+# ruleid: internal.no-external-llm
+endpoint: generativelanguage.googleapis.com
+
+# ruleid: internal.no-external-llm
+key := os.Getenv("OPENAI_API_KEY")
+
+// ok: internal.no-external-llm
+const gatewayURL = "http://llm-gateway.sast-llm.svc:8000/v1"
+
+# ok: internal.no-external-llm
+docs: https://platform.openai.com/docs
+
+# ok: internal.no-external-llm
+key := os.Getenv("SNUPE_LLM_GATEWAY_TOKEN")

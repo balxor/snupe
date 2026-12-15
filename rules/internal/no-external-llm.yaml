@@ -1,0 +1,17 @@
+rules:
+  - id: internal.no-external-llm
+    message: >-
+      External LLM API endpoint or API key variable in platform code. All inference runs on the
+      self-hosted gateway (ADR-0004); use the llm-gateway service address.
+    severity: ERROR
+    languages: [generic]
+    pattern-either:
+      - pattern-regex: (?i)\b(api\.openai\.com|api\.anthropic\.com|api\.deepseek\.com|generativelanguage\.googleapis\.com)\b
+      # API key variables of external providers (docs/09-agents/guardrails.md).
+      - pattern-regex: \b(OPENAI|ANTHROPIC|DEEPSEEK|GEMINI|GOOGLE_GENAI)_API_KEY\b
+    metadata:
+      cwe: [200]
+      owasp: ["A04:2021"]
+      confidence: high
+      internal_severity: high
+      references: ["adr/0004-self-hosted-llm-no-external-api.md", "https://cwe.mitre.org/data/definitions/200.html"]

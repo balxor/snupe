@@ -1,0 +1,41 @@
+rules:
+  - id: internal.tenant-from-request
+    message: >-
+      Tenant ID read from request input. The tenant comes only from the
+      verified token (tenant.FromContext); see docs/01-architecture/multi-tenancy.md.
+    severity: ERROR
+    languages: [go]
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: $R.URL.Query().Get($K)
+              - pattern: $R.FormValue($K)
+              - pattern: $R.PostFormValue($K)
+              - pattern: $R.PathValue($K)
+              - pattern: $R.Header.Get($K)
+              - pattern: chi.URLParam($R, $K)
+              - pattern: mux.Vars($R)[$K]
+              - pattern: $C.Param($K)
+              - pattern: $C.Query($K)
+          - metavariable-regex:
+              metavariable: $K
+              regex: (?i)^"(x-)?tenant[_-]?id"$
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  json.NewDecoder($R.Body).Decode(&$V)
+                  ...
+                  $V.$F
+              - pattern: |
+                  json.Unmarshal($B, &$V)
+                  ...
+                  $V.$F
+          - metavariable-regex:
+              metavariable: $F
+              regex: ^(TenantID|TenantId|Tenant)$
+    metadata:
+      cwe: [639]
+      owasp: ["A01:2021"]
+      confidence: high
+      internal_severity: critical
+      references: ["adr/0005-tenant-isolation-model.md", "https://cwe.mitre.org/data/definitions/639.html"]

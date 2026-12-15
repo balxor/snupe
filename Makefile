@@ -80,12 +80,16 @@ migrate: ## Apply DB migrations to local stack
 
 scan-self: ## Scan this repo with Opengrep, Gitleaks, Trivy
 	@mkdir -p .out
-	@if ls rules/opengrep rules/internal 2>/dev/null | grep -q yaml; then ./bin/opengrep scan --config rules/ --error --sarif -o .out/opengrep.sarif .; else echo "no Opengrep rules yet, skipped"; fi
+	@# Platform code only: rules/ holds the rule test files, which must match.
+	@dirs="$$(for d in services workers runners pkg deploy; do [ -d $$d ] && printf '%s ' $$d; done)"; \
+	if [ -n "$$(find rules -name '*.yaml' 2>/dev/null | head -1)" ]; then \
+	  ./bin/opengrep scan --config rules/ --error --sarif -o .out/opengrep.sarif $$dirs; \
+	else echo "no Opengrep rules yet, skipped"; fi
 	./bin/gitleaks dir --no-banner --redact -r .out/gitleaks.sarif -f sarif .
 	@# Fails on HIGH or CRITICAL: vulnerabilities, secrets, misconfigurations and
 	@# restricted licences (GPL, AGPL). Permissive licences report as LOW.
 	./bin/trivy fs --scanners vuln,secret,misconfig,license --severity HIGH,CRITICAL --exit-code 1 \
-	  --format sarif -o .out/trivy.sarif --skip-dirs bin,.out,node_modules .
+	  --format sarif -o .out/trivy.sarif --skip-dirs bin,.out,node_modules,rules .
 
 trace-matrix: ## Regenerate docs/traceability.md
 	python3 scripts/trace.py matrix
@@ -101,7 +105,7 @@ generate: ## Generate code from specs (oapi-codegen, sqlc)
 	./scripts/generate.sh
 
 rules-test: ## Run Opengrep rule tests
-	@if ls rules/opengrep rules/internal 2>/dev/null | grep -q yaml; then ./bin/opengrep test rules/; else echo "no rules yet"; fi
+	@if [ -n "$$(find rules -name '*.yaml' 2>/dev/null | head -1)" ]; then ./bin/opengrep test rules/; else echo "no rules yet"; fi
 
 task-verify: ## Verify a task: ID=T-x.y.zz
 	@test -n "$(ID)" || (echo "ID required"; exit 2)

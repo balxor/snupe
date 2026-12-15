@@ -83,3 +83,12 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Open: Opengrep scan in scan-self runs once rules exist (T-1.1.06). AC5 not exercised through a real pull request (PR bodies get an automatic footer; owner chose direct pushes).
 - Blocked by: none
 - Notes for next agent: first bootstrap in CI takes about 7 minutes; cache key is the hash of Makefile, scripts/bootstrap.sh, scripts/tool-checksums.txt and go.work.
+
+### 2026-12-15 T-1.1.05 done
+- Accepted by owner.
+
+### 2026-12-15 T-1.1.06 review
+- Agent: Claude (cloud workspace, Opengrep 1.30.0)
+- Branch / PR: pushed to main (no PR, by owner decision)
+- Done: rules `internal.no-external-llm` (generic regex, any file type), `internal.tenant-from-request` (Go: query, form, path params for net/http, chi, gorilla/mux, gin-style contexts, headers, and JSON bodies decoded then reading TenantID), `internal.insecure-tls` (Go and Python), `internal.forbidden-analyzer` (Dockerfiles: CodeQL, SonarQube scanner, Bearer as a tool, not the HTTP auth scheme). Each has at least 2 ruleid and 2 ok cases; `make rules-test` 4/4. A temporary file in services/ with InsecureSkipVerify and api.openai.com produced 2 findings and failed scan-self.
+- Notes for next agent: Opengrep honours `paths:` in test mode, so the rules have no path filters; `make scan-self` scopes Opengrep to services, workers, runners, pkg, deploy, and Trivy skips rules/ (fixtures are vulnerable on purpose). Rule discovery in the Makefile now uses find (the old `ls` check failed when rules/opengrep did not exist).

@@ -1,0 +1,17 @@
+rules:
+  - id: internal.forbidden-analyzer
+    message: >-
+      Analyzer excluded by ADR-0003 (licence or terms of use): CodeQL,
+      SonarQube scanner, Bearer. Use the engines listed in analyzer-stack.md.
+    severity: ERROR
+    languages: [dockerfile]
+    pattern-either:
+      - pattern-regex: (?i)\bcodeql\b
+      - pattern-regex: (?i)\bsonar-scanner\b|sonarsource/
+      - pattern-regex: (?i)\bbearer/bearer\b|github\.com/bearer/|\bbearer\s+scan\b|\bbearer-cli\b
+    metadata:
+      cwe: [1357]
+      owasp: ["A06:2021"]
+      confidence: high
+      internal_severity: high
+      references: ["adr/0003-exclude-codeql-and-sonar-analyzers.md"]
