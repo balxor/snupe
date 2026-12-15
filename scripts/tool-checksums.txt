@@ -2,5 +2,11 @@
 # a package manager with its own integrity check.
 # Format: <tool> <version> <asset> <sha256>
 # Add a line only after checking the value against the publisher's release page.
-# [VERIFY] Opengrep v1.30.0 asset names and checksums: fill on the first bootstrap
-# on a machine with GitHub access (bootstrap prints the computed value).
+# Opengrep v1.30.0: the linux x86 value was computed by bootstrap in CI and
+# matches the digest GitHub records for the release asset; the other platforms
+# use the GitHub release digests (gh release view v1.30.0 -R opengrep/opengrep).
+opengrep v1.30.0 opengrep_manylinux_x86 35779bdd72e92129c8df2a77f0c55e8c08356801ea92591ef32108d6b28d564c
+opengrep v1.30.0 opengrep_manylinux_aarch64 a5d5a4a58ba5d46ff51e921663da1c2bba38f4b03987f4aeec87f16c6ad3ecae
+opengrep v1.30.0 opengrep_osx_arm64 0f5bc3dec09d995c61331a4017b856ede508f90d95b018d95f1dc6166be89fdd
+opengrep v1.30.0 opengrep_osx_x86 650772a849a2986880982b7dea0371f96a75d354de95f94e8c1a2e6f8f6262d1
+opengrep v1.30.0 opengrep_windows_x86.exe b5cf4f8fe9f44e030aab2d579d96bd395c139db1f1ba66633676ff4d5ebc7c39
