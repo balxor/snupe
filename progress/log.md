@@ -103,3 +103,14 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Open: SCM egress (FQDN), DCloud egress, gateway routes, HPA/KEDA and PodDisruptionBudgets come with the service and runner tasks. Health endpoints /healthz and /readyz on port 8080 are assumed by the probes; services must implement them.
 - Blocked by: none
 - Notes for next agent: helm templates are excluded from yamllint; helm-check validates the rendered output. Subchart dependencies (snupe-lib .tgz) are built by helm-check and ignored by git.
+
+### 2026-12-15 T-1.1.07 done
+- Accepted by owner.
+
+### 2026-12-15 T-1.1.09 review
+- Agent: Claude (cloud workspace)
+- Branch / PR: pushed to main (no PR, by owner decision)
+- Done: task file written from the backlog entry (status was refine), then module `pkg/blobstore`: Store interface (Put, Get, Stat, Delete, PresignPut), `ephemeral` driver (files under SNUPE_BLOBSTORE_DIR, atomic rename, SHA-256 sidecar) and `dcloud` driver (AWS SDK v2 S3 client, path-style, spooled upload so size and SHA-256 are checked before the bucket sees anything, presigned PUT capped at 30 minutes). Keys only from `blobstore.Key` with the tenant from the context; other tenants' keys give ErrForbidden. One conformance suite for both drivers (dcloud against SeaweedFS), coverage 88%. Guard rule `internal.no-direct-s3` (5/5 rule tests). CI test job now starts the s3 profile so the coverage floor holds.
+- Open: per-tenant server-side encryption key for DCloud (multi-tenancy.md) depends on what DCloud supports (SSE-C or KMS); not implemented. Retention and lifecycle rules are bucket configuration, not code.
+- Blocked by: none
+- Notes for next agent: the workspace disk filled during this task (SeaweedFS refuses writes below 1% free and returns 500); `go clean -modcache` freed space. Not a code issue.

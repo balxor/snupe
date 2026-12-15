@@ -44,7 +44,7 @@ Impact of a change: `make trace-impact FILES="path/one.md path/two.md"`.
 | NFR-002 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.10-runner-opengrep.md` | `docs/02-phase-1-rules-engine/overview.md`<br>`docs/04-infrastructure/sizing.md` |
 | NFR-003 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.03-nats-streams.md` | `docs/08-engineering/testing-strategy.md` |
 | NFR-004 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.04-orchestrator-dispatcher.md` | - |
-| NFR-005 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.03-nats-streams.md`<br>`tasks/phase-1/T-1.1.04-db-baseline.md`<br>`tasks/phase-1/T-1.1.06-guard-rules.md`<br>`tasks/phase-1/T-1.1.08-shared-go-pkg.md`<br>`tasks/phase-1/T-1.2.11-api-auth.md` | - |
+| NFR-005 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.03-nats-streams.md`<br>`tasks/phase-1/T-1.1.04-db-baseline.md`<br>`tasks/phase-1/T-1.1.06-guard-rules.md`<br>`tasks/phase-1/T-1.1.08-shared-go-pkg.md`<br>`tasks/phase-1/T-1.1.09-blobstore.md`<br>`tasks/phase-1/T-1.2.11-api-auth.md` | - |
 | NFR-006 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.09-runner-base.md` | `docs/05-security/secrets-and-keys.md` |
 | NFR-007 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.01-webhook-github.md`<br>`tasks/phase-1/T-1.2.11-api-auth.md` | - |
 | NFR-008 | `docs/00-context/requirements.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.04-db-baseline.md`<br>`tasks/phase-1/T-1.2.13-api-findings.md` | - |
@@ -151,7 +151,7 @@ Impact of a change: `make trace-impact FILES="path/one.md path/two.md"`.
 | ADR-0006 | `adr/0006-dsh-project-profile.md` | - | - | - | `docs/09-agents/dsh-plugins.md` |
 | ADR-0007 | `adr/0007-adopt-carbon-with-deviations.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.5.00-carbon-theme.md` | `AGENTS.md`<br>`docs/10-ui/README.md`<br>`docs/10-ui/research/carbon-research-2026-11.md`<br>`docs/10-ui/standard.md` |
 | ADR-0008 | `adr/0008-openbao-for-secrets.md` | - | - | - | `THIRD_PARTY_NOTICES.md` |
-| ADR-0009 | `adr/0009-blob-storage-modes.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.02-local-stack.md` | `THIRD_PARTY_NOTICES.md`<br>`docs/01-architecture/container-view.md`<br>`docs/04-infrastructure/storage-and-queue.md`<br>`docs/06-operations/backup-and-dr.md` |
+| ADR-0009 | `adr/0009-blob-storage-modes.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.02-local-stack.md`<br>`tasks/phase-1/T-1.1.09-blobstore.md` | `THIRD_PARTY_NOTICES.md`<br>`docs/01-architecture/container-view.md`<br>`docs/04-infrastructure/storage-and-queue.md`<br>`docs/06-operations/backup-and-dr.md` |
 | ADR-0010 | `adr/0010-llm-logic-review.md` | - | - | - | `docs/03-phase-2-llm-features/logic-review.md`<br>`docs/03-phase-2-llm-features/overview.md`<br>`docs/06-operations/observability.md` |
 | ADR-0011 | `adr/0011-rbac-and-soc-access.md` | - | - | - | `docs/01-architecture/data-model.md`<br>`docs/01-architecture/multi-tenancy.md`<br>`docs/02-phase-1-rules-engine/triage-workflow.md`<br>`docs/05-security/identity-and-access.md`<br>`docs/10-ui/screens/settings.md` |
 
@@ -227,8 +227,8 @@ Impact of a change: `make trace-impact FILES="path/one.md path/two.md"`.
 | T-1.1.05 | `tasks/phase-1/T-1.1.05-ci-pipeline.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.01-repo-scaffold.md`<br>`tasks/phase-1/T-1.1.06-guard-rules.md` | - |
 | T-1.1.06 | `tasks/phase-1/T-1.1.06-guard-rules.md` | - | - | `tasks/backlog.md` | `docs/09-agents/guardrails.md` |
 | T-1.1.07 | `tasks/phase-1/T-1.1.07-helm-skeleton.md` | `adr/0008-openbao-for-secrets.md` | - | `tasks/backlog.md` | - |
-| T-1.1.08 | `tasks/phase-1/T-1.1.08-shared-go-pkg.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.01-webhook-github.md`<br>`tasks/phase-1/T-1.2.09-runner-base.md`<br>`tasks/phase-1/T-1.2.11-api-auth.md` | - |
-| T-1.1.09 | `tasks/backlog.md` | - | - | - | - |
+| T-1.1.08 | `tasks/phase-1/T-1.1.08-shared-go-pkg.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.1.09-blobstore.md`<br>`tasks/phase-1/T-1.2.01-webhook-github.md`<br>`tasks/phase-1/T-1.2.09-runner-base.md`<br>`tasks/phase-1/T-1.2.11-api-auth.md` | - |
+| T-1.1.09 | `tasks/phase-1/T-1.1.09-blobstore.md` | - | - | `tasks/backlog.md` | - |
 | T-1.2.01 | `tasks/phase-1/T-1.2.01-webhook-github.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.02-webhook-gitlab.md` | `.agents/skills/implement-task/SKILL.md`<br>`docs/08-engineering/conventions.md`<br>`docs/08-engineering/testing-strategy.md`<br>`docs/09-agents/harness-setup.md` |
 | T-1.2.02 | `tasks/phase-1/T-1.2.02-webhook-gitlab.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.01-webhook-github.md` | - |
 | T-1.2.03 | `tasks/phase-1/T-1.2.03-orchestrator-planner.md` | - | - | `tasks/backlog.md`<br>`tasks/phase-1/T-1.2.04-orchestrator-dispatcher.md` | - |

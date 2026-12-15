@@ -23,7 +23,7 @@ Blob storage runs in one of two modes, set by `SNUPE_BLOBSTORE_MODE` ([ADR-0009]
 | `ephemeral` | Current deployment | Pod `emptyDir` and API streaming; SBOM in PostgreSQL; artifacts in the OCI registry |
 | `dcloud` | Production with customer data | DCloud object storage (S3 API) with the prefixes below |
 
-All services use `pkg/blobstore`. The prefix table below applies to `dcloud` mode.
+All services use `pkg/blobstore` (`blobstore.New`, `blobstore.Key`); the guard rule `internal.no-direct-s3` blocks S3 client libraries anywhere else. Keys are built from the tenant in the request context, and a store refuses keys of another tenant. The prefix table below applies to `dcloud` mode; `ephemeral` mode uses the same keys as paths under `SNUPE_BLOBSTORE_DIR` (pod `emptyDir`).
 
 ## Object storage (`dcloud` mode)
 
