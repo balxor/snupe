@@ -66,3 +66,8 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Open: (resolved same day: migration 20261215000100 adds RLS on `tenant` and `audit_log`, and DB role `snupe_platform` for the platform console, approved by owner). Monthly partition job (CronJob) belongs to the Helm work.
 - Blocked by: none
 - Notes for next agent: tests need SNUPE_TEST_ADMIN_URL (superuser, from scripts/dev-env.sh), bin/goose and pg_dump 16. FORCE RLS applies to snupe_owner too: seed data with app.tenant_id set.
+
+### 2026-12-15 Review of T-1.1.02, T-1.1.03, T-1.1.04, T-1.1.08
+- Agent: Claude (cloud workspace)
+- Done: full rerun from a clean stack, all AC pass. Probes found three gaps not covered by AC: (1) tenant NATS accounts exported `t.<tenant>.>` to PLATFORM, so a tenant client could inject forged `sarif.uploaded`, `analyzer.job` and `dlq` messages; (2) `snupe_app` could insert platform roles at tenant scope; (3) `snupe_app` could update `tenant.deployment_class`. Fix (1): tenant accounts export nothing, and `natsx.Consume` validates schema and tenant before the handler (invalid messages go to the DLQ at once). Fixes (2) and (3) follow in a DB migration.
+- Notes for next agent: the scaffold test check for "no integration tests" now runs in an empty tree.

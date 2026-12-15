@@ -33,6 +33,11 @@ type Message struct {
 
 // Handler processes one message. Returning nil acks it; an error redelivers
 // it until MaxDeliver, after which it goes to t.<tenant>.dlq.
+//
+// Before the handler runs, the payload is validated against the AsyncAPI
+// schema of its event and its tenant_id must match the subject tenant.
+// Invalid messages go to the DLQ at once and never reach the handler.
+// Messages on t.<tenant>.dlq are passed through without validation.
 type Handler func(ctx context.Context, m Message) error
 
 // ConsumeOptions configures a durable pull consumer.
@@ -90,6 +95,12 @@ func handle(ctx context.Context, js Publisher, o ConsumeOptions, h Handler, msg 
 		_ = msg.Term()
 		return
 	}
+	if event != "dlq" {
+		if verr := checkPayload(tenantID, event, msg.Data()); verr != nil {
+			deadLetter(ctx, js, msg, md, tenantID, verr)
+			return
+		}
+	}
 	herr := h(ctx, Message{
 		Subject: msg.Subject(), TenantID: tenantID, Event: event,
 		Data: msg.Data(), NumDelivered: md.NumDelivered,
@@ -102,11 +113,29 @@ func handle(ctx context.Context, js Publisher, o ConsumeOptions, h Handler, msg 
 		_ = msg.NakWithDelay(o.NakDelay)
 		return
 	}
+	deadLetter(ctx, js, msg, md, tenantID, herr)
+}
+
+// checkPayload validates a received payload like Publish does.
+func checkPayload(tenantID uuid.UUID, event string, data []byte) error {
+	env, err := Validate(event, data)
+	if err != nil {
+		return err
+	}
+	if pid, err := uuid.Parse(env.TenantID); err != nil || pid != tenantID {
+		return ErrTenantMismatch
+	}
+	return nil
+}
+
+// deadLetter copies msg to t.<tenant>.dlq and terminates it in its stream.
+func deadLetter(ctx context.Context, js Publisher, msg jetstream.Msg, md *jetstream.MsgMetadata, tenantID uuid.UUID, cause error) {
+	var err error
 	dl := nats.NewMsg(DLQSubject(tenantID))
 	dl.Data = msg.Data()
 	dl.Header.Set(HeaderOriginalSubject, msg.Subject())
 	dl.Header.Set(HeaderOriginalStream, md.Stream)
-	dl.Header.Set(HeaderError, herr.Error())
+	dl.Header.Set(HeaderError, cause.Error())
 	dl.Header.Set(HeaderDeliveries, fmt.Sprint(md.NumDelivered))
 	for attempt := 0; attempt < 3; attempt++ {
 		if _, err = js.PublishMsg(ctx, dl); err == nil {
@@ -115,6 +144,7 @@ func handle(ctx context.Context, js Publisher, o ConsumeOptions, h Handler, msg 
 		}
 		time.Sleep(time.Duration(attempt+1) * 200 * time.Millisecond)
 	}
-	// DLQ write failed and MaxDeliver is reached: leave the message unacked.
-	// It stays in the stream and the server emits a max-deliveries advisory.
+	// DLQ write failed: ask for redelivery. Past MaxDeliver the server stops
+	// redelivering, keeps the message in the stream and emits an advisory.
+	_ = msg.NakWithDelay(time.Second)
 }

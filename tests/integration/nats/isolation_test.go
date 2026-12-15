@@ -7,7 +7,6 @@ package nats_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -112,37 +111,45 @@ func TestTenantDoesNotSeeOtherTenantTraffic(t *testing.T) {
 	}
 }
 
-// A message a tenant publishes reaches the platform stream, under its own prefix only.
-func TestTenantPublishReachesPlatformStream(t *testing.T) {
+// Tenant accounts export nothing: whatever a tenant client publishes under its
+// own prefix never reaches a platform stream.
+func TestTenantCannotPublishIntoPlatformStreams(t *testing.T) {
 	js := platformJS(t)
 	a := uuid.MustParse(env(t, "SNUPE_DEV_TENANT_A"))
 	ctx := context.Background()
-
-	payload, _ := json.Marshal(map[string]any{
-		"schema_version": 1, "event_id": uuid.NewString(), "tenant_id": a.String(),
-		"occurred_at": time.Now().UTC().Format(time.RFC3339), "scan_id": uuid.NewString(),
-		"project_id": uuid.NewString(), "type": "full", "head_sha": "abc", "trigger": "cli",
-	})
 	ncA := connect(t, env(t, "SNUPE_DEV_TENANT_A_NATS_URL"))
-	if err := ncA.Publish(natsx.Subject(a, "scan.requested"), payload); err != nil {
+	streams := map[string]string{
+		"scan.requested": "SCAN", "scan.completed": "SCAN_EVENTS", "analyzer.job": "ANALYZER",
+		"sarif.uploaded": "INGEST", "findings.updated": "FINDINGS", "dlq": "DLQ",
+	}
+	// Start from empty subjects so leftovers of earlier runs do not count.
+	for ev, name := range streams {
+		s, err := js.Stream(ctx, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Purge(ctx, jetstream.WithPurgeSubject(natsx.Subject(a, ev))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for ev := range streams {
+		if err := ncA.Publish(natsx.Subject(a, ev), []byte(`{"forged":true}`)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := ncA.Flush(); err != nil {
 		t.Fatal(err)
 	}
-	_ = ncA.Flush()
-
-	s, err := js.Stream(ctx, "SCAN")
-	if err != nil {
-		t.Fatal(err)
+	time.Sleep(300 * time.Millisecond)
+	for ev, name := range streams {
+		s, err := js.Stream(ctx, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.GetLastMsgForSubject(ctx, natsx.Subject(a, ev)); !errors.Is(err, jetstream.ErrMsgNotFound) {
+			t.Errorf("%s: tenant message reached stream %s (err=%v)", ev, name, err)
+		}
 	}
-	var raw *jetstream.RawStreamMsg
-	for i := 0; i < 30 && raw == nil; i++ {
-		raw, _ = s.GetLastMsgForSubject(ctx, natsx.Subject(a, "scan.requested"))
-		time.Sleep(100 * time.Millisecond)
-	}
-	if raw == nil || string(raw.Data) != string(payload) {
-		t.Fatal("message from tenant A not in SCAN stream")
-	}
-	// Clean up the work-queue message so reruns start empty.
-	_ = s.Purge(ctx, jetstream.WithPurgeSubject(natsx.Subject(a, "scan.requested")))
 }
 
 func hex(id uuid.UUID) string {

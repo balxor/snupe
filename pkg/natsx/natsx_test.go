@@ -348,3 +348,49 @@ func TestScanCompletedFanOut(t *testing.T) {
 		}
 	}
 }
+
+// Messages that bypass natsx.Publish are validated on consume and never reach
+// the handler.
+func TestConsumeRejectsInvalidPayload(t *testing.T) {
+	js := startServer(t)
+	ctx := context.Background()
+	var calls atomic.Int32
+	cc, err := Consume(ctx, js, ConsumeOptions{Stream: "INGEST", Durable: "ingestor"},
+		func(context.Context, Message) error { calls.Add(1); return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cc.Stop()
+	other := uuid.New()
+	cases := map[string][]byte{
+		"forged": []byte(`{"object_key":"tenants/other/secret.sarif"}`),
+		"wrong tenant": mustJSON(t, map[string]any{
+			"schema_version": 1, "event_id": uuid.NewString(), "tenant_id": other.String(),
+			"occurred_at": "2026-12-15T02:00:00Z", "scan_id": uuid.NewString(), "job_id": uuid.NewString(),
+			"analyzer": "opengrep", "object_key": "k", "sha256": "ab",
+		}),
+	}
+	dlq, _ := js.Stream(ctx, "DLQ")
+	for name, data := range cases {
+		if _, err := js.Publish(ctx, Subject(tenantA, "sarif.uploaded"), data); err != nil {
+			t.Fatal(err)
+		}
+		var raw *jetstream.RawStreamMsg
+		for i := 0; i < 100 && raw == nil; i++ {
+			raw, _ = dlq.GetLastMsgForSubject(ctx, DLQSubject(tenantA))
+			if raw != nil && !bytes.Equal(raw.Data, data) {
+				raw = nil
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		if raw == nil {
+			t.Fatalf("%s: not dead-lettered", name)
+		}
+		if raw.Header.Get(HeaderDeliveries) != "1" {
+			t.Errorf("%s: dead-lettered after %s deliveries, want 1", name, raw.Header.Get(HeaderDeliveries))
+		}
+	}
+	if calls.Load() != 0 {
+		t.Fatalf("handler called %d times for invalid messages", calls.Load())
+	}
+}
