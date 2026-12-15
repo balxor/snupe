@@ -1,0 +1,150 @@
+# CI for the Snupe repository (T-1.1.05).
+# Actions are pinned to commit SHAs; the comment names the release.
+# ./bin (pinned tools) is built once by `bootstrap` and restored by the other
+# jobs from a cache keyed on the files that pin tool versions.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          cache-dependency-path: "**/go.sum"
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bin
+          key: bin-${{ runner.os }}-${{ hashFiles('Makefile', 'scripts/bootstrap.sh', 'scripts/tool-checksums.txt', 'go.work') }}
+      - name: Install pinned tools
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: make bootstrap
+      - name: Show Opengrep release digests (for scripts/tool-checksums.txt)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(sed -n 's/^OPENGREP_VERSION *?= *//p' Makefile)"
+          gh release view "$v" -R opengrep/opengrep --json assets --jq '.assets[] | "\(.name) \(.digest)"'
+
+  lint:
+    needs: bootstrap
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          cache-dependency-path: "**/go.sum"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bin
+          key: bin-${{ runner.os }}-${{ hashFiles('Makefile', 'scripts/bootstrap.sh', 'scripts/tool-checksums.txt', 'go.work') }}
+          fail-on-cache-miss: true
+      - run: pipx install yamllint==1.37.1
+      - run: make lint
+
+  test:
+    needs: bootstrap
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      # pkg/platform/db tests need a database; others skip what they cannot reach.
+      SNUPE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          cache-dependency-path: "**/go.sum"
+      - run: make test
+
+  contract-test:
+    needs: bootstrap
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bin
+          key: bin-${{ runner.os }}-${{ hashFiles('Makefile', 'scripts/bootstrap.sh', 'scripts/tool-checksums.txt', 'go.work') }}
+          fail-on-cache-miss: true
+      - run: make contract-test
+
+  integration-test:
+    needs: bootstrap
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          cache-dependency-path: "**/go.sum"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bin
+          key: bin-${{ runner.os }}-${{ hashFiles('Makefile', 'scripts/bootstrap.sh', 'scripts/tool-checksums.txt', 'go.work') }}
+          fail-on-cache-miss: true
+      - name: Local stack with the s3 profile
+        run: |
+          make dev-up
+          docker compose -f deploy/local/compose.yaml --profile s3 up -d --wait
+          make dev-check
+      - name: Migrations, streams, integration tests
+        run: |
+          eval "$(scripts/dev-env.sh)"
+          make migrate
+          go run ./pkg/natsx/cmd/natsx-apply -f deploy/nats/streams.yaml -replicas 1
+          make integration-test
+      - name: Stack logs
+        if: failure()
+        run: docker compose -f deploy/local/compose.yaml --profile s3 logs --no-color | tail -200
+      - if: always()
+        run: make dev-down
+
+  scan-self:
+    needs: bootstrap
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bin
+          key: bin-${{ runner.os }}-${{ hashFiles('Makefile', 'scripts/bootstrap.sh', 'scripts/tool-checksums.txt', 'go.work') }}
+          fail-on-cache-miss: true
+      - id: scan
+        run: make scan-self
+      # Upload only; no CodeQL analysis runs (ADR-0003). Code scanning on a
+      # private repository needs GitHub Advanced Security, so an upload
+      # failure does not fail the job; the scan result above does.
+      - name: Upload SARIF
+        if: always() && hashFiles('.out/*.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: .out
+          category: scan-self

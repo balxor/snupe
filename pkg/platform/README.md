@@ -45,4 +45,4 @@ SNUPE_TEST_DATABASE_URL=postgres://snupe@localhost:5432/snupe?sslmode=disable go
 
 The `db` tests skip without `SNUPE_TEST_DATABASE_URL`. They use a pool of one connection to prove the tenant setting does not reach the next transaction.
 
-Dependency versions are pinned to releases that build with Go 1.24 (`GO_MIN` in the Makefile). Newer OpenTelemetry and pgx releases require Go 1.25 or later.
+Minimum Go version is 1.27 (`GO_MIN_VERSION` in the Makefile, `toolchain` in `go.work`). Dependencies follow their latest releases; `make scan-self` fails on known vulnerabilities.

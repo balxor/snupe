@@ -25,6 +25,11 @@ if command -v sha256sum >/dev/null; then SHA=(sha256sum); else need shasum; SHA=
 ver_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" = "$2" ]; }
 GO_HAVE="$(go env GOVERSION | sed 's/^go//')"
 ver_ge "$GO_HAVE" "$GO_MIN_VERSION" || { echo "go $GO_MIN_VERSION or newer required, found $GO_HAVE"; exit 2; }
+# Build Go tools with the toolchain pinned in go.work, so golangci-lint can
+# analyse code written for that Go version (go install otherwise picks the
+# lowest toolchain the tool allows).
+GO_TOOLCHAIN="$(awk '$1=="toolchain" {print $2}' "$ROOT/go.work" 2>/dev/null)"
+GO_TOOLCHAIN="${GO_TOOLCHAIN:-auto}"
 
 case "$(uname -s)" in
   Linux*) OS=linux; EXE="" ;;
@@ -43,12 +48,14 @@ record() { grep -v "^$1=" "$STAMP" > "$STAMP.tmp" || true; echo "$1=$2" >> "$STA
 skipped() { [[ "$SKIP" == *" $1 "* ]]; }
 
 go_tool() { # name module version [cgo]
-  local name="$1" mod="$2" ver="$3" cgo="${4:-0}"
+  local name="$1" mod="$2" ver="$3" cgo="${4:-0}" stamp="$3"
+  # golangci-lint must be built with the project toolchain: rebuild when it changes.
+  [ "$name" = golangci-lint ] && stamp="$ver+$GO_TOOLCHAIN"
   if skipped "$name"; then echo "skip     $name (BOOTSTRAP_SKIP)"; return; fi
-  if installed "$name" "$ver"; then echo "ok       $name $ver"; return; fi
+  if installed "$name" "$stamp"; then echo "ok       $name $ver"; return; fi
   echo "install  $name $ver"
-  GOBIN="$BIN" CGO_ENABLED="$cgo" GOFLAGS=-mod=mod go install "$mod@$ver"
-  record "$name" "$ver"
+  GOBIN="$BIN" CGO_ENABLED="$cgo" GOFLAGS=-mod=mod GOTOOLCHAIN="$GO_TOOLCHAIN" go install "$mod@$ver"
+  record "$name" "$stamp"
 }
 
 go_tool golangci-lint github.com/golangci/golangci-lint/v2/cmd/golangci-lint "$GOLANGCI_VERSION"

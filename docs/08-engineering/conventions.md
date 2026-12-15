@@ -4,7 +4,7 @@
 
 | Area | Language | Version | Tooling |
 |------|----------|---------|---------|
-| Core services | Go | 1.23+ | `golangci-lint`, `gofumpt` |
+| Core services | Go | 1.27+ (`go.work` pins the toolchain; Go downloads it automatically) | `golangci-lint`, `gofumpt` |
 | Phase 2 workers | Python | 3.12 | `ruff` (lint and format), `mypy --strict`, `pytest` |
 | Web UI | TypeScript | 5.x, React 18 | `eslint`, `prettier`, `vitest` |
 | Infra | Helm, YAML | Helm 3 | `yamllint`, `helm lint`, `kubeconform` |

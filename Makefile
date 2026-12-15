@@ -8,7 +8,7 @@ SHELL := bash
 # Tool versions. Go tools are installed with `go install` (verified by the Go
 # checksum database); Opengrep is a release binary verified against
 # scripts/tool-checksums.txt. Update versions here only.
-GO_MIN_VERSION        ?= 1.24
+GO_MIN_VERSION        ?= 1.27
 GOLANGCI_VERSION      ?= v2.16.0
 GITLEAKS_VERSION      ?= v8.30.1
 TRIVY_VERSION         ?= v0.77.0
@@ -23,6 +23,8 @@ export GO_MIN_VERSION GOLANGCI_VERSION GITLEAKS_VERSION TRIVY_VERSION GOOSE_VERS
        SQLC_VERSION OAPI_CODEGEN_VERSION OPENGREP_VERSION REDOCLY_VERSION ASYNCAPI_VERSION AJV_CLI_VERSION
 
 SERVICES := $(notdir $(wildcard services/*))
+# Every Go module in go.work (pkg, services, tests).
+GO_MODULES := $(patsubst %/go.mod,%,$(wildcard pkg/*/go.mod services/*/go.mod tests/*/go.mod))
 WORKERS  := $(notdir $(wildcard workers/*))
 
 .PHONY: help agent-setup agent-check trace-matrix trace-check trace-impact bootstrap lint test contract-test integration-test dev-up dev-down dev-check \
@@ -41,7 +43,7 @@ bootstrap: ## Install pinned toolchain into ./bin
 	./scripts/bootstrap.sh
 
 lint: ## Lint Go, Python, TypeScript, YAML, specs
-	@for s in $(SERVICES); do (cd services/$$s && ../../bin/golangci-lint run ./...); done
+	@for m in $(GO_MODULES); do echo "golangci-lint $$m"; (cd $$m && $(CURDIR)/bin/golangci-lint run ./...); done
 	@if [ -n "$(WORKERS)" ]; then ruff check workers/; fi
 	./scripts/contract-test.sh
 	./scripts/check-mcp-sync.sh
@@ -54,7 +56,7 @@ ifdef SERVICE
 	elif [ -d workers/$(SERVICE) ]; then cd workers/$(SERVICE) && pytest -q; \
 	else echo "unknown SERVICE $(SERVICE)"; exit 2; fi
 else
-	@for s in $(SERVICES); do (cd services/$$s && go test -race -count=1 ./...); done
+	./scripts/unit-test.sh
 	@for w in $(WORKERS); do (cd workers/$$w && pytest -q); done
 endif
 
@@ -79,8 +81,11 @@ migrate: ## Apply DB migrations to local stack
 scan-self: ## Scan this repo with Opengrep, Gitleaks, Trivy
 	@mkdir -p .out
 	@if ls rules/opengrep rules/internal 2>/dev/null | grep -q yaml; then ./bin/opengrep scan --config rules/ --error --sarif -o .out/opengrep.sarif .; else echo "no Opengrep rules yet, skipped"; fi
-	./bin/gitleaks detect --no-banner --redact -r .out/gitleaks.sarif -f sarif
-	./bin/trivy fs --scanners vuln,secret,misconfig,license --exit-code 1 .
+	./bin/gitleaks dir --no-banner --redact -r .out/gitleaks.sarif -f sarif .
+	@# Fails on HIGH or CRITICAL: vulnerabilities, secrets, misconfigurations and
+	@# restricted licences (GPL, AGPL). Permissive licences report as LOW.
+	./bin/trivy fs --scanners vuln,secret,misconfig,license --severity HIGH,CRITICAL --exit-code 1 \
+	  --format sarif -o .out/trivy.sarif --skip-dirs bin,.out,node_modules .
 
 trace-matrix: ## Regenerate docs/traceability.md
 	python3 scripts/trace.py matrix
