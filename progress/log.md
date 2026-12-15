@@ -74,3 +74,12 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 
 ### 2026-12-15 T-1.1.02, T-1.1.03, T-1.1.04, T-1.1.08 done
 - Reviewed and accepted by owner after the review fixes. Open: run `make dev-up && make dev-check` once with the default image `pgvector/pgvector:0.8.1-pg16` (Docker Hub was rate-limited in the workspace); CI in T-1.1.05 covers it.
+
+### 2026-12-15 T-1.1.05 review
+- Agent: Claude (cloud workspace; CI on GitHub Actions)
+- Branch / PR: pushed to main (no PR, by owner decision)
+- Done: `.github/workflows/ci.yml` with bootstrap (cached ./bin), then lint, test, contract-test, integration-test, scan-self in parallel. Actions pinned to commit SHAs (trace.yml too); workflow permissions `contents: read`, `security-events: write` only on scan-self. Run 49449780138 on e6154bd: all six jobs green, SARIF upload accepted by code scanning. integration-test ran the default image `pgvector/pgvector:0.8.1-pg16` with `make dev-check` including the s3 profile, which closes the open item of T-1.1.02. AC5 checked locally: a test file with a generated AWS key makes `make scan-self` exit non-zero (gitleaks).
+- Also: Go floor 1.27 with toolchain go1.27.5 in go.work (Go 1.24 is out of support; its compatible library releases carried 5 critical and 74 high CVEs). bootstrap builds Go tools with the go.work toolchain. `make lint` and `make test` cover every Go module; `scripts/unit-test.sh` enforces 80% per package. Opengrep v1.30.0 checksums pinned for all bootstrap platforms (Linux x86 computed in CI, equal to the GitHub release digest).
+- Open: Opengrep scan in scan-self runs once rules exist (T-1.1.06). AC5 not exercised through a real pull request (PR bodies get an automatic footer; owner chose direct pushes).
+- Blocked by: none
+- Notes for next agent: first bootstrap in CI takes about 7 minutes; cache key is the hash of Makefile, scripts/bootstrap.sh, scripts/tool-checksums.txt and go.work.
