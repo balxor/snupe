@@ -171,11 +171,12 @@ func TestStreamsMatchSpec(t *testing.T) {
 		subj string
 		ret  jetstream.RetentionPolicy
 	}{
-		"SCAN":     {"t.*.scan.>", jetstream.WorkQueuePolicy},
-		"ANALYZER": {"t.*.analyzer.job", jetstream.WorkQueuePolicy},
-		"INGEST":   {"t.*.sarif.uploaded", jetstream.WorkQueuePolicy},
-		"FINDINGS": {"t.*.findings.updated", jetstream.InterestPolicy},
-		"DLQ":      {"t.*.dlq", jetstream.LimitsPolicy},
+		"SCAN":        {"t.*.scan.requested", jetstream.WorkQueuePolicy},
+		"SCAN_EVENTS": {"t.*.scan.completed", jetstream.InterestPolicy},
+		"ANALYZER":    {"t.*.analyzer.job", jetstream.WorkQueuePolicy},
+		"INGEST":      {"t.*.sarif.uploaded", jetstream.WorkQueuePolicy},
+		"FINDINGS":    {"t.*.findings.updated", jetstream.InterestPolicy},
+		"DLQ":         {"t.*.dlq", jetstream.LimitsPolicy},
 	}
 	for name, w := range want {
 		s, err := js.Stream(context.Background(), name)
@@ -314,6 +315,36 @@ func TestBuildRegistryErrors(t *testing.T) {
 	} {
 		if _, err := buildRegistry([]byte(spec)); err == nil {
 			t.Errorf("%s: want error", name)
+		}
+	}
+}
+
+// scan.completed has two consumers; both must receive every event.
+func TestScanCompletedFanOut(t *testing.T) {
+	js := startServer(t)
+	ctx := context.Background()
+	got := map[string]chan struct{}{"scm-notifier": make(chan struct{}, 1), "report-service": make(chan struct{}, 1)}
+	for name, ch := range got {
+		ch := ch
+		cc, err := Consume(ctx, js, ConsumeOptions{Stream: "SCAN_EVENTS", Durable: name, FilterSubject: "t.*.scan.completed"},
+			func(context.Context, Message) error { ch <- struct{}{}; return nil })
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		defer cc.Stop()
+	}
+	p := map[string]any{
+		"schema_version": 1, "event_id": uuid.NewString(), "tenant_id": tenantA.String(),
+		"occurred_at": "2026-12-15T02:00:00Z", "scan_id": uuid.NewString(), "status": "completed",
+	}
+	if _, err := Publish(ctx, js, tenantA, "scan.completed", mustJSON(t, p)); err != nil {
+		t.Fatal(err)
+	}
+	for name, ch := range got {
+		select {
+		case <-ch:
+		case <-time.After(5 * time.Second):
+			t.Errorf("%s did not receive scan.completed", name)
 		}
 	}
 }

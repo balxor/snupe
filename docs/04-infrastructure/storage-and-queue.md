@@ -42,11 +42,14 @@ Object Lock (compliance mode) on `tenants/<t>/reports/` when a tenant requires i
 
 | Stream | Subjects | Retention | Replicas |
 |--------|----------|-----------|----------|
-| `SCAN` | `t.*.scan.>` | WorkQueue | 3 |
+| `SCAN` | `t.*.scan.requested` | WorkQueue | 3 |
+| `SCAN_EVENTS` | `t.*.scan.completed` | Interest | 3 |
 | `ANALYZER` | `t.*.analyzer.job` | WorkQueue | 3 |
 | `INGEST` | `t.*.sarif.uploaded` | WorkQueue | 3 |
 | `FINDINGS` | `t.*.findings.updated` | Interest | 3 |
 | `LLM` (P2) | `t.*.fix.requested`, `t.*.triage.requested` | WorkQueue | 3 |
 | `DLQ` | `t.*.dlq` | Limits, 14 days | 3 |
+
+A WorkQueue stream allows one consumer per subject. Events with more than one consumer (`scan.completed`, `findings.updated`) use Interest retention, so each consumer receives its own copy.
 
 Consumers use explicit ack, `ack_wait` 10 minutes for ingest, `max_deliver` 5.

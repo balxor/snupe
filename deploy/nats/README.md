@@ -15,6 +15,6 @@
 
 `natsx.Consume` creates durable pull consumers with explicit ack and `max_deliver` 5. After the fifth failed delivery the message is published to `t.<tenant>.dlq` (stream `DLQ`, 14 days) with headers `Snupe-Original-Subject`, `Snupe-Original-Stream`, `Snupe-Error` and `Snupe-Deliveries`, then terminated in the source stream.
 
-## Known constraint
+## Retention choice
 
-`SCAN` is a work-queue stream over `t.*.scan.>`. JetStream allows only one consumer per subject on a work-queue stream, but the AsyncAPI spec lists two consumers of `scan.completed` (`scm-notifier`, `report-service`). This must be settled before those services are built: move `scan.completed` to an interest stream, or give each consumer its own subject.
+WorkQueue streams (`SCAN`, `ANALYZER`, `INGEST`) allow one consumer per subject. Events with several consumers use Interest streams: `SCAN_EVENTS` for `scan.completed` (`scm-notifier`, `report-service`) and `FINDINGS` for `findings.updated` (`policy-engine`, `triage-worker`). A new event with more than one consumer goes to an Interest stream.

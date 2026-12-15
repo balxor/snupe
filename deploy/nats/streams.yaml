@@ -5,8 +5,13 @@
 # LLM (Phase 2: t.*.fix.requested, t.*.triage.requested) is added with M2.
 streams:
   - name: SCAN
-    subjects: ["t.*.scan.>"]
+    subjects: ["t.*.scan.requested"]
     retention: workqueue
+  # scan.completed has several consumers (scm-notifier, report-service), so it
+  # needs interest retention: each consumer gets its own copy.
+  - name: SCAN_EVENTS
+    subjects: ["t.*.scan.completed"]
+    retention: interest
   - name: ANALYZER
     subjects: ["t.*.analyzer.job"]
     retention: workqueue

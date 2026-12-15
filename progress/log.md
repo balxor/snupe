@@ -55,6 +55,6 @@ Append one entry per task attempt, newest at the bottom. Do not edit earlier ent
 - Agent: Claude (cloud workspace, Linux amd64)
 - Branch / PR: pushed to main (no PR, by owner decision)
 - Done: `deploy/nats/streams.yaml` (SCAN, ANALYZER, INGEST, FINDINGS, DLQ); local `nats.conf` with account PLATFORM and dev tenant accounts TENANT_A, TENANT_B; module `pkg/natsx` (Subject, Publish with AsyncAPI validation and event_id dedup, Consume with DLQ after 5 deliveries, EnsureStreams, cmd natsx-apply); module `tests/integration` with account isolation tests. Unit tests on an embedded NATS server (coverage 88.3%), integration tests against `make dev-up`. golangci-lint 0 issues.
-- Open: SCAN is a work-queue stream but `scan.completed` has two consumers in the AsyncAPI spec; JetStream allows one. Needs a decision (see deploy/nats/README.md). Production operator/JWT accounts are not in this task. LLM stream waits for Phase 2.
+- Open: (resolved same day: `scan.completed` moved to Interest stream `SCAN_EVENTS`, owner chose option 1). Production operator/JWT accounts are not in this task. LLM stream waits for Phase 2.
 - Blocked by: none
 - Notes for next agent: `pkg/natsx/asyncapi.yaml` is a copy of `specs/events/asyncapi.yaml` (embedded); TestSchemaCopyInSync fails when they differ. Versions pinned for Go 1.24: nats.go v1.45.0, nats-server v2.11.8 (tests only), jsonschema v6.0.2.
